@@ -81,6 +81,7 @@ export function hero(ctx: Ctx, avatar: string | null) {
   const cy = 150;
   const frame = (th.avatarShape ?? c.hero.avatarShape) as ShapeName | "square";
   const av = th.avatar?.(p, dark);
+  const spins = !av || av.spin !== false;
   if (!av || av.halo) {
     const halo = th.avatarShape === "square" ? framePath("square", cx, cy, 112, th.radius.avatar) : shape("sunny", cx, cy, 112);
     const attrs = av?.halo
@@ -88,16 +89,16 @@ export function hero(ctx: Ctx, avatar: string | null) {
         (av.halo.opacity !== undefined ? ` opacity="${av.halo.opacity}"` : "") +
         (av.halo.stroke ? ` stroke="${av.halo.stroke}" stroke-width="${av.halo.strokeWidth ?? 1}"` : "")
       : ` fill="${p.primary}" opacity=".9"`;
-    b.push(`<path d="${halo}"${attrs}/>`);
+    b.push(`<path${spins ? ' class="spin"' : ""} d="${halo}"${attrs}/>`);
   }
   b.push(`<clipPath id="ava"><path d="${framePath(frame, cx, cy, 98, th.radius.avatar)}"/></clipPath>`);
   const fs = av?.frame;
-  b.push(
+  const frameMarkup =
     `<path d="${framePath(frame, cx, cy, 102, th.radius.avatar)}" fill="${fs?.fill ?? p.surfaceContainer}"` +
-      (fs?.stroke ? ` stroke="${fs.stroke}" stroke-width="${fs.strokeWidth ?? 1}"` : "") +
-      (fs?.filter ? ` filter="${fs.filter}"` : "") +
-      `/>`,
-  );
+    (fs?.stroke ? ` stroke="${fs.stroke}" stroke-width="${fs.strokeWidth ?? 1}"` : "") +
+    (fs?.filter ? ` filter="${fs.filter}"` : "") +
+    `/>`;
+  b.push(spins ? `<g class="spin-r">${frameMarkup}</g>` : frameMarkup);
   if (avatar) {
     b.push(`<g class="fade"><image href="${avatar}" x="${cx - 100}" y="${cy - 100}" width="200" height="200" clip-path="url(#ava)" preserveAspectRatio="xMidYMid slice"/></g>`);
   } else {
@@ -380,7 +381,7 @@ export function stats(ctx: Ctx) {
     const ty = 86 + Math.floor(n / 2) * 106;
     b.push(`<g class="up" style="animation-delay:${(0.1 + n * 0.08).toFixed(2)}s">`);
     b.push(surface(th.tile(p, dark), tx, ty, 184, 96));
-    b.push(`<path d="${framePath(th.iconShape ?? sh, tx + 34, ty + 34, 18, th.radius.cell)}" fill="${p.primaryContainer}"/>`);
+    b.push(`<path class="float" style="animation-delay:${(n * 0.4).toFixed(2)}s" d="${framePath(th.iconShape ?? sh, tx + 34, ty + 34, 18, th.radius.cell)}" fill="${p.primaryContainer}"/>`);
     b.push(icon(i, ic, tx + 24, ty + 24, 20, p.onPrimaryContainer));
     const valueText = String(value);
     const vw = textWidth(valueText, 30, 700, ms(th, 700), th.mono);
@@ -414,7 +415,9 @@ export function stats(ctx: Ctx) {
       }
       const lvl = day.c === 0 ? 0 : Math.min(4, 1 + Math.floor((3 * day.c) / peak + 0.5));
       const fg = lvl >= 3 ? p.onPrimary : p.onSurfaceVariant;
-      let cell = `<rect x="${x.toFixed(1)}" y="${y}" width="${cw.toFixed(1)}" height="${ch}" rx="${cellRx}" fill="${levels[lvl]}"/>`;
+      // Only the current day pulses: one live element per chart, the rest stay still.
+      const tone = day.today ? ` class="pulse" style="animation-delay:${delay.toFixed(3)}s"` : "";
+      let cell = `<rect${tone} x="${x.toFixed(1)}" y="${y}" width="${cw.toFixed(1)}" height="${ch}" rx="${cellRx}" fill="${levels[lvl]}"/>`;
       if (day.today) cell += `<rect x="${(x - 3).toFixed(1)}" y="${y - 3}" width="${(cw + 6).toFixed(1)}" height="${ch + 6}" rx="${cellRx + 3}" fill="none" stroke="${p.primary}" stroke-width="2"/>`;
       cell += txt(x + cw / 2, y + ch / 2 + 5, String(day.day), 14, fg, { weight: 600, anchor: "middle" });
       b.push(`<g class="pop" style="animation-delay:${delay.toFixed(3)}s">${cell}</g>`);
@@ -622,7 +625,7 @@ export function buttons(ctx: Ctx) {
 
 export function wave({ c, p, th, dark }: Ctx) {
   const h = 28;
-  const body = th.divider
+  const raw = th.divider
     ? `<clipPath id="w"><rect x="0" y="0" width="${W}" height="${h}"/></clipPath>` + th.divider(p, dark, W, h)
     : (() => {
         const amp = 5;
@@ -634,6 +637,8 @@ export function wave({ c, p, th, dark }: Ctx) {
           `<path class="wave" d="M${pts.join(" L")}" fill="none" stroke="${p.primary}" stroke-width="5" stroke-linecap="round"/></g>`
         );
       })();
+  // Dividers move with SMIL, which the reduced-motion rule cannot switch off; strip it.
+  const body = c.motion ? raw : raw.replace(/<animate[^>]*\/?>(?:<\/animate>)?/g, "");
   return svg(W, h, body, "divider", c.motion, { th, dark, p });
 }
 

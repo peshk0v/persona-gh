@@ -30,15 +30,15 @@ export const glassmorphism: Theme = {
     const secondary = mix(primary, dark ? "#C4B5FD" : "#38BDF8", 0.42);
     const tertiary = mix(primary, dark ? "#FDA4AF" : "#F472B6", 0.38);
     return makePalette({
-      surface: dark ? "#0B1020" : "#EEF3FF",
-      surfaceContainerLow: alpha("#FFFFFF", dark ? 0.05 : 0.38),
-      surfaceContainer: alpha("#FFFFFF", dark ? 0.07 : 0.46),
-      surfaceContainerHigh: alpha("#FFFFFF", dark ? 0.1 : 0.58),
-      surfaceContainerHighest: alpha("#FFFFFF", dark ? 0.14 : 0.72),
+      surface: dark ? "#0B1020" : "#EDF1F9",
+      surfaceContainerLow: dark ? alpha("#FFFFFF", 0.05) : alpha("#FFFFFF", 0.6),
+      surfaceContainer: dark ? alpha("#FFFFFF", 0.07) : alpha("#FFFFFF", 0.72),
+      surfaceContainerHigh: dark ? alpha("#FFFFFF", 0.1) : alpha("#FFFFFF", 0.82),
+      surfaceContainerHighest: dark ? alpha("#FFFFFF", 0.14) : alpha("#FFFFFF", 0.88),
       onSurface: dark ? "#F8FAFC" : "#101828",
       onSurfaceVariant: dark ? "#CBD5E1" : "#475467",
-      outline: dark ? alpha("#FFFFFF", 0.18) : alpha("#1E293B", 0.18),
-      outlineVariant: dark ? alpha("#FFFFFF", 0.12) : alpha("#1E293B", 0.12),
+      outline: dark ? alpha("#FFFFFF", 0.18) : alpha("#1E293B", 0.16),
+      outlineVariant: dark ? alpha("#FFFFFF", 0.12) : alpha("#1E293B", 0.1),
       primary,
       primaryContainer: alpha(mix(primary, dark ? "#0F172A" : "#FFFFFF", 0.28), dark ? 0.42 : 0.24),
       onPrimaryContainer: dark ? "#F8FAFC" : "#0F172A",
@@ -51,43 +51,45 @@ export const glassmorphism: Theme = {
     });
   },
   card: (_p, dark) => ({
-    fill: dark ? alpha("#FFFFFF", 0.07) : alpha("#FFFFFF", 0.56),
+    fill: dark ? alpha("#FFFFFF", 0.07) : alpha("#FFFFFF", 0.72),
     rx: 32,
-    stroke: "url(#glassRim)",
+    stroke: dark ? alpha("#FFFFFF", 0.2) : alpha("#1E293B", 0.14),
     strokeWidth: 1,
     filter: dark ? undefined : "url(#glassLift)",
     innerBorders: [{ inset: 1, stroke: "url(#glassRim)", width: 1 }],
   }),
   project: (_p, dark) => ({
-    fill: dark ? alpha("#FFFFFF", 0.08) : alpha("#FFFFFF", 0.64),
+    fill: dark ? alpha("#FFFFFF", 0.08) : alpha("#FFFFFF", 0.8),
     rx: 28,
-    stroke: "url(#glassRim)",
+    stroke: dark ? alpha("#FFFFFF", 0.2) : alpha("#1E293B", 0.14),
     strokeWidth: 1,
     filter: dark ? undefined : "url(#glassLift)",
     innerBorders: [{ inset: 1, stroke: "url(#glassRim)", width: 1 }],
   }),
   inner: (_p, dark) => ({
-    fill: dark ? alpha("#FFFFFF", 0.06) : alpha("#FFFFFF", 0.4),
+    fill: dark ? alpha("#FFFFFF", 0.06) : alpha("#FFFFFF", 0.55),
     rx: 22,
-    stroke: "url(#glassRimIn)",
+    stroke: dark ? alpha("#FFFFFF", 0.12) : alpha("#1E293B", 0.1),
     strokeWidth: 1,
+    innerBorders: [{ inset: 1, stroke: "url(#glassRimIn)", width: 1 }],
   }),
   tile: (_p, dark) => ({
-    fill: dark ? alpha("#FFFFFF", 0.08) : alpha("#FFFFFF", 0.46),
+    fill: dark ? alpha("#FFFFFF", 0.08) : alpha("#FFFFFF", 0.6),
     rx: 22,
-    stroke: "url(#glassRimIn)",
+    stroke: dark ? alpha("#FFFFFF", 0.14) : alpha("#1E293B", 0.1),
     strokeWidth: 1,
+    innerBorders: [{ inset: 1, stroke: "url(#glassRimIn)", width: 1 }],
   }),
-  subtle: (_p, dark) => ({ fill: dark ? alpha("#FFFFFF", 0.1) : alpha("#FFFFFF", 0.6), rx: 16 }),
+  subtle: (_p, dark) => ({ fill: dark ? alpha("#FFFFFF", 0.1) : alpha("#FFFFFF", 0.7), rx: 16 }),
   row: (_p, dark) => ({
-    fill: dark ? alpha("#FFFFFF", 0.05) : alpha("#FFFFFF", 0.42),
+    fill: dark ? alpha("#FFFFFF", 0.05) : alpha("#FFFFFF", 0.66),
     rx: 32,
-    stroke: "url(#glassRim)",
+    stroke: dark ? alpha("#FFFFFF", 0.14) : alpha("#1E293B", 0.14),
     strokeWidth: 1,
     filter: dark ? undefined : "url(#glassLift)",
     innerBorders: [{ inset: 1, stroke: "url(#glassRim)", width: 1 }],
   }),
-  rowFill: (_p, dark) => (dark ? alpha("#FFFFFF", 0.05) : alpha("#FFFFFF", 0.42)),
+  rowFill: (_p, dark) => (dark ? alpha("#FFFFFF", 0.05) : alpha("#FFFFFF", 0.66)),
   chip: (p, dark, variant) => {
     const frost = dark ? alpha(mix(p.primary, "#0F172A", 0.55), 0.55) : alpha(mix(p.primary, "#FFFFFF", 0.68), 0.92);
     const frostFg = dark ? "#F8FAFC" : mix(p.primary, "#0F172A", 0.74);
@@ -123,17 +125,21 @@ export const glassmorphism: Theme = {
     `<feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="${dark ? "#000000" : "#0F172A"}" flood-opacity="${dark ? 0.4 : 0.14}"/>` +
     `</filter>`,
   hero: (p, dark) =>
-    `<circle cx="784" cy="58" r="150" fill="url(#glassTint)"/>` +
-    `<rect x="640" y="0" width="1" height="300" fill="${alpha(dark ? "#FFFFFF" : "#0F172A", dark ? 0.14 : 0.08)}"/>` +
+    `<circle class="pulse" cx="784" cy="58" r="150" fill="url(#glassTint)"/>` +
     `<circle cx="150" cy="150" r="126" fill="none" stroke="${alpha(dark ? "#FFFFFF" : "#0F172A", dark ? 0.22 : 0.12)}" stroke-width="1"/>`,
   backdrop: (_p, _dark, w, h) => `<rect x="0" y="0" width="${w}" height="${h}" rx="28" fill="url(#glassPane)" opacity=".5"/>`,
-  divider: (p, _dark, w, h) => {
-    // macOS: a soft light bar with a bright specular top edge, drawn in three bands.
+  divider: (p, dark, w, h) => {
+    // macOS spotlight: a hairline with one wide, soft highlight that glides across it
+    // and fades at both ends instead of a hard pill sitting in the middle.
     const y = h / 2;
+    const len = 180;
+    const range = w - len;
     return (
-      `<rect x="0" y="${y - 2}" width="${w}" height="4" rx="2" fill="${p.outlineVariant}"/>` +
-      `<rect x="0" y="${y - 2}" width="${w}" height="1" rx="0.5" fill="${alpha("#FFFFFF", 0.7)}"/>` +
-      `<rect x="${w / 2 - 60}" y="${y - 2}" width="120" height="4" rx="2" fill="${p.primary}" opacity=".9"/>`
+      `<rect x="0" y="${y - 0.5}" width="${w}" height="1" fill="${alpha(dark ? "#FFFFFF" : "#0F172A", dark ? 0.16 : 0.12)}"/>` +
+      `<rect x="0" y="${y - 1.5}" width="${len}" height="3" rx="1.5" fill="${p.primary}" opacity=".85">` +
+      `<animateTransform attributeName="transform" type="translate" values="0 0;${range} 0;0 0" keyTimes="0;.5;1" dur="9s" repeatCount="indefinite"/>` +
+      `<animate attributeName="opacity" values="0;.85;.85;0;0;.85" keyTimes="0;.06;.44;.5;.94;1" dur="9s" repeatCount="indefinite"/>` +
+      `</rect>`
     );
   },
 };

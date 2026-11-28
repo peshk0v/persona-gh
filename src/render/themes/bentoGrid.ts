@@ -53,20 +53,31 @@ export const bentoGrid: Theme = {
     return { fill: p.surfaceContainerHigh, fg: p.onSurface, rx: 10, stroke: p.outlineVariant, strokeWidth: 1.5 };
   },
   hero: (p) =>
+    `<g class="float">` +
     `<rect x="686" y="30" width="52" height="52" rx="12" fill="${p.primaryContainer}" stroke="${p.outlineVariant}" stroke-width="1.5"/>` +
     `<rect x="746" y="30" width="46" height="52" rx="12" fill="${p.secondaryContainer}" stroke="${p.outlineVariant}" stroke-width="1.5"/>` +
-    `<rect x="686" y="90" width="106" height="42" rx="12" fill="${p.tertiaryContainer}" stroke="${p.outlineVariant}" stroke-width="1.5"/>` +
-    `<rect x="746" y="218" width="46" height="46" rx="12" fill="${p.primaryContainer}" stroke="${p.outlineVariant}" stroke-width="1.5"/>`,
+    `</g>` +
+    `<rect class="pulse" style="animation-delay:.4s" x="686" y="90" width="106" height="42" rx="12" fill="${p.tertiaryContainer}" stroke="${p.outlineVariant}" stroke-width="1.5"/>` +
+    `<rect class="float" style="animation-delay:.8s" x="746" y="218" width="46" height="46" rx="12" fill="${p.primaryContainer}" stroke="${p.outlineVariant}" stroke-width="1.5"/>`,
   divider: (p, _dark, w, h) => {
-    // A row of equal cells: the grid itself becomes the rule.
-    const cell = 28;
-    const gap = 6;
+    // A row of cells where the accents breathe in a wave from left to right: the grid
+    // rule itself is the animation, nothing is layered on top of it.
+    const cell = 26;
+    const gap = 8;
     const n = Math.floor(w / (cell + gap));
+    const pad = (w - (n * (cell + gap) - gap)) / 2;
+    const tones = [p.primary, p.tertiary, p.secondary];
+    const y = h / 2 - 3;
     let out = "";
+    let k = 0;
     for (let i = 0; i < n; i++) {
-      const x = i * (cell + gap) + (w - n * (cell + gap) + gap) / 2;
-      const on = i % 4 === 0;
-      out += `<rect x="${x.toFixed(1)}" y="${h / 2 - 3}" width="${cell}" height="6" rx="3" fill="${on ? p.primary : p.outlineVariant}"/>`;
+      const x = pad + i * (cell + gap);
+      if (i % 3 === 0) {
+        out += `<rect x="${x.toFixed(1)}" y="${y}" width="${cell}" height="6" rx="3" fill="${tones[k % 3]}" class="breathe" style="animation-delay:${(k * 0.45).toFixed(2)}s"/>`;
+        k++;
+      } else {
+        out += `<rect x="${x.toFixed(1)}" y="${y}" width="${cell}" height="6" rx="3" fill="${p.outlineVariant}"/>`;
+      }
     }
     return out;
   },

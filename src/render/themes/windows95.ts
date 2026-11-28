@@ -121,26 +121,51 @@ export const windows95: Theme = {
   },
   backdrop: (p, _dark, w, h) => `<rect x="0" y="0" width="${w}" height="${h}" fill="${p.surface}"/>`,
   divider: (p, dark, w, h) => {
-    // A title-bar strip: raised channel, sunken groove, one accent title bar in the middle.
+    // A status bar drawn the way the original did it: a raised 20px band with two
+    // bevel buttons and a sunken readout. Every coordinate is an integer and every
+    // element is centred on the band, so nothing drifts to an edge when it scales.
     const face = p.surfaceContainerLow;
     const light = dark ? "#6E6E6E" : "#FFFFFF";
-    const mid = dark ? "#3A3A3A" : "#DFDFDF";
-    const darkEdge = dark ? "#101010" : "#808080";
+    const edge = dark ? "#101010" : "#808080";
+    const outer = dark ? "#2A2A2A" : "#000000";
+    const top = 4;
+    const band = 20;
+    const mid = top + band / 2; // 14
+    const bh = 14;
+    const by = mid - bh / 2; // 7
+
+    const button = (x: number, glyph: string) =>
+      `<rect x="${x}" y="${by}" width="20" height="${bh}" fill="${face}"/>` +
+      `<rect x="${x}" y="${by}" width="20" height="1" fill="${light}"/>` +
+      `<rect x="${x}" y="${by}" width="1" height="${bh}" fill="${light}"/>` +
+      `<rect x="${x}" y="${by + bh - 1}" width="20" height="1" fill="${edge}"/>` +
+      `<rect x="${x + 19}" y="${by}" width="1" height="${bh}" fill="${edge}"/>` +
+      glyph;
+
+    const minus = (x: number) => `<rect x="${x + 6}" y="${mid - 1}" width="8" height="2" fill="${outer}"/>`;
+    const plus = (x: number) =>
+      `<rect x="${x + 6}" y="${mid - 1}" width="8" height="2" fill="${outer}"/>` +
+      `<rect x="${x + 9}" y="${mid - 5}" width="2" height="10" fill="${outer}"/>`;
+
+    const readout = 46;
+    const rx = w - readout - 8;
     return (
-      `<rect x="0" y="7" width="${w}" height="14" fill="${face}"/>` +
-      `<rect x="0" y="7" width="${w}" height="1" fill="${light}"/>` +
-      `<rect x="0" y="8" width="${w}" height="1" fill="${mid}"/>` +
-      `<rect x="0" y="20" width="${w}" height="1" fill="${darkEdge}"/>` +
-      `<rect x="0" y="21" width="${w}" height="1" fill="#000000"/>` +
-      `<rect x="${w / 2 - 140}" y="${h / 2 - 8}" width="280" height="16" fill="url(#winTitle)"/>` +
-      `<rect x="${w / 2 - 140}" y="${h / 2 + 4}" width="280" height="3" fill="${darkEdge}"/>` +
-      `<rect x="${w / 2 - 140}" y="${h / 2 - 8}" width="14" height="12" fill="${face}" stroke="#000000"/>` +
-      `<rect x="${w / 2 + 126}" y="${h / 2 - 7}" width="12" height="10" fill="${face}" stroke="#000000"/>` +
-      `<rect x="${w / 2 - 8}" y="${h / 2 - 6}" width="1" height="8" fill="#000000"/>` +
-      `<rect x="${w / 2 + 8}" y="${h / 2 - 6}" width="1" height="8" fill="#000000"/>` +
-      `<rect x="${w / 2 - 7}" y="${h / 2 - 1}" width="15" height="1" fill="#000000"/>` +
-      `<rect x="${w / 2 - 8}" y="${h / 2 - 6}" width="16" height="1" fill="#000000"/>` +
-      `<rect x="${w / 2 + 130}" y="${h / 2 - 4}" width="4" height="4" fill="#000000"/>`
+      `<rect x="0" y="${top}" width="${w}" height="${band}" fill="${face}"/>` +
+      `<rect x="0" y="${top}" width="${w}" height="1" fill="${light}"/>` +
+      `<rect x="0" y="${top + band - 1}" width="${w}" height="1" fill="${edge}"/>` +
+      `<rect x="0" y="${top + band}" width="${w}" height="1" fill="${outer}"/>` +
+      button(8, minus(8)) +
+      button(32, plus(32)) +
+      `<rect x="${rx}" y="${by}" width="${readout}" height="${bh}" fill="${face}"/>` +
+      `<rect x="${rx}" y="${by}" width="${readout}" height="1" fill="${edge}"/>` +
+      `<rect x="${rx}" y="${by}" width="1" height="${bh}" fill="${edge}"/>` +
+      `<rect x="${rx}" y="${by + bh - 1}" width="${readout}" height="1" fill="${light}"/>` +
+      `<rect x="${rx + readout - 1}" y="${by}" width="1" height="${bh}" fill="${light}"/>` +
+      `<rect x="${rx + 5}" y="${mid - 2}" width="7" height="5" fill="${p.primary}"/>` +
+      `<rect x="${rx + 18}" y="${mid - 4}" width="22" height="9" fill="${face}"/>` +
+      `<rect x="${rx + 19}" y="${mid - 3}" width="8" height="1" fill="${edge}"/>` +
+      `<rect x="${rx + 19}" y="${mid}" width="14" height="1" fill="${edge}"/>` +
+      `<rect x="${rx + 19}" y="${mid + 3}" width="5" height="1" fill="${edge}"/>`
     );
   },
 };

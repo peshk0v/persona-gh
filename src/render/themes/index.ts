@@ -5,7 +5,6 @@ import { classicMac } from "./classicMac";
 import { glassmorphism } from "./glassmorphism";
 import { material3 } from "./material3";
 import { minimalism } from "./minimalism";
-import { neumorphism } from "./neumorphism";
 import { retropixel } from "./retropixel";
 import { terminal } from "./terminal";
 import { warmMinimalism } from "./warmMinimalism";
@@ -17,7 +16,6 @@ export const THEMES: Record<ThemeId, Theme> = {
   minimalism,
   "warm-minimalism": warmMinimalism,
   glassmorphism,
-  neumorphism,
   "bento-grid": bentoGrid,
   retropixel,
   "windows-95": windows95,

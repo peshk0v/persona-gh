@@ -90,12 +90,25 @@ export const classicMac: Theme = {
     );
   },
   divider: (p, _dark, w, h) => {
-    // Finder separator: a dotted rule with the small Apple-era handle in the middle.
+    // Mac marquee: a pixel-dot rule that marches to the left forever, plus one checker
+    // cursor sliding across it. Both loop on their own period, so nothing jumps.
     const y = h / 2;
-    let out = `<rect x="0" y="${y - 1}" width="${w}" height="1" fill="${p.onSurface}" opacity=".25"/>`;
-    for (let x = 0; x < w; x += 6) out += `<rect x="${x}" y="${y}" width="2" height="2" fill="${p.onSurface}"/>`;
-    out += `<rect x="${w / 2 - 26}" y="${y - 8}" width="52" height="17" fill="${p.surface}" stroke="${p.onSurface}" stroke-width="1.5"/>`;
-    for (let i = 0; i < 4; i++) out += `<rect x="${w / 2 - 20 + i * 11}" y="${y - 4}" width="6" height="8" fill="${p.onSurface}" opacity="${i === 2 ? 1 : 0.35}"/>`;
-    return out;
+    let dots = "";
+    for (let x = 0; x < w + 6; x += 6) dots += `<rect x="${x}" y="${y - 1}" width="2" height="2" fill="${p.onSurface}"/>`;
+    return (
+      `<rect x="0" y="${y - 1}" width="${w}" height="1" fill="${p.onSurface}" opacity=".18"/>` +
+      `<g clip-path="url(#w)"><g>` +
+      `<animateTransform attributeName="transform" type="translate" values="0 0;-6 0" dur="1.2s" repeatCount="indefinite"/>` +
+      dots +
+      `</g></g>` +
+      `<g>` +
+      `<animateTransform attributeName="transform" type="translate" values="0 0;${w - 16} 0;${w - 16} 0;0 0" keyTimes="0;.62;.7;1" dur="9s" repeatCount="indefinite"/>` +
+      `<rect x="0" y="${y - 5}" width="16" height="11" fill="${p.surface}" stroke="${p.onSurface}" stroke-width="1.5"/>` +
+      `<rect x="3" y="${y - 2}" width="4" height="5" fill="${p.onSurface}"/>` +
+      `<rect x="9" y="${y - 2}" width="4" height="5" fill="${p.onSurface}"/>` +
+      `<rect x="3" y="${y + 2}" width="4" height="3" fill="${p.onSurface}" opacity=".4"/>` +
+      `<rect x="9" y="${y + 2}" width="4" height="3" fill="${p.onSurface}" opacity=".4"/>` +
+      `</g>`
+    );
   },
 };

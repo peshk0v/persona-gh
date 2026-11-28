@@ -165,17 +165,23 @@ export function framePath(kind: ShapeName | "square" | undefined, cx: number, cy
 // the whole canvas therefore read as flat frames, which is intended (there is no room
 // to show a shadow), while padded surfaces get a real offset shadow.
 export function surface(spec: SurfaceSpec, x: number, y: number, w: number, h: number, extra = "") {
-  const attrs = (sx: number, sy: number) => {
-    let a = `x="${+sx.toFixed(2)}" y="${+sy.toFixed(2)}" width="${+w.toFixed(2)}" height="${+h.toFixed(2)}" rx="${spec.rx}"`;
-    if (spec.stroke) a += ` stroke="${spec.stroke}" stroke-width="${spec.strokeWidth ?? 1}"`;
-    if (spec.dash) a += ` stroke-dasharray="${spec.dash}"`;
-    if (spec.filter) a += ` filter="${spec.filter}"`;
-    if (spec.opacity !== undefined) a += ` opacity="${spec.opacity}"`;
-    return a;
+  const shape = (sx: number, sy: number) => {
+    const stroke = spec.stroke ? ` stroke="${spec.stroke}" stroke-width="${spec.strokeWidth ?? 1}"` : "";
+    const dash = spec.dash ? ` stroke-dasharray="${spec.dash}"` : "";
+    const op = spec.opacity !== undefined ? ` opacity="${spec.opacity}"` : "";
+    return (
+      `<rect x="${+sx.toFixed(2)}" y="${+sy.toFixed(2)}" width="${+w.toFixed(2)}" height="${+h.toFixed(2)}" rx="${spec.rx}"${stroke}${dash}${op}` +
+      ` fill="${spec.fill}"/>`
+    );
   };
+  // A filter or shadow changes the rendered bounds, so draw the body first under the
+  // filter and the stroke on top: a shadowed stroke would be redrawn from its own
+  // output and produce a doubled, clipped halo.
+  const filtered = !!(spec.filter || spec.shadow);
   let out = "";
-  if (spec.shadow) out += `<rect ${attrs(x + spec.shadow.dx, y + spec.shadow.dy)} fill="${spec.shadow.color}"/>`;
-  out += `<rect ${attrs(x, y)} fill="${spec.fill}"${extra}/>`;
+  if (spec.shadow) out += `<rect x="${+(x + spec.shadow.dx).toFixed(2)}" y="${+(y + spec.shadow.dy).toFixed(2)}" width="${+w.toFixed(2)}" height="${+h.toFixed(2)}" rx="${spec.rx}" fill="${spec.shadow.color}"/>`;
+  if (filtered) out += `<rect x="${+x.toFixed(2)}" y="${+y.toFixed(2)}" width="${+w.toFixed(2)}" height="${+h.toFixed(2)}" rx="${spec.rx}"${spec.filter ? ` filter="${spec.filter}"` : ""} fill="${spec.fill}"/>`;
+  out += shape(x, y) + extra;
   // Classic two-tone 3D edges (Windows 95 and friends). Each layer is an L-shaped
   // polygon along the top/left and bottom/right, so the corners miter like real bevels.
   if (spec.bevel) {
@@ -251,17 +257,32 @@ const CSS = `
 .up{animation:up .8s cubic-bezier(.05,.7,.1,1) both}
 .pop{animation:pop .5s cubic-bezier(.2,0,0,1) both}
 .fade{animation:fade .9s ease both}
+.fade-up{animation:fadeUp .9s cubic-bezier(.2,0,0,1) both}
 .grow{transform-box:fill-box;transform-origin:left center;animation:grow 1.1s cubic-bezier(.2,0,0,1) both}
+.grow-y{transform-box:fill-box;transform-origin:center bottom;animation:growY .9s cubic-bezier(.2,0,0,1) both}
 .wght{animation:wght 1.6s cubic-bezier(.2,0,0,1) .2s both}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 48s linear infinite}
+.spin-r{transform-box:fill-box;transform-origin:center;animation:spin 34s linear infinite reverse}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 3.6s ease-in-out infinite}
+.breathe{animation:breathe 2.4s ease-in-out infinite}
+.float{transform-box:fill-box;transform-origin:center;animation:float 6s ease-in-out infinite}
 .wave{animation:wave 2.4s linear infinite}
+.slide{animation:slide 3.2s cubic-bezier(.4,0,.2,1) infinite alternate}
 .blink{animation:blink 1s step-end infinite}
 @keyframes blink{50%{opacity:0}}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.62}}
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.28}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes wght{from{font-variation-settings:'ROND' 100,'wght' 400}to{font-variation-settings:'ROND' 100,'wght' 760}}
 @keyframes wave{from{transform:translateX(0)}to{transform:translateX(-48px)}}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(10px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}`;
 
 export interface SvgOptions {

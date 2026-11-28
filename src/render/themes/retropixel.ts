@@ -92,12 +92,14 @@ export const retropixel: Theme = {
     `</g>`,
   backdrop: (_p, _dark, w, h) => `<rect x="0" y="0" width="${w}" height="${h}" fill="url(#pxDots)" opacity=".16"/>`,
   divider: (p, _dark, w, h) => {
-    // A stepped pixel sine: quantised in 8px blocks, three tones like an 8-bit sprite.
+    // A stepped pixel sine quantised in 8px blocks: every third block blinks, like a
+    // sprite animating along the line.
     const step = 8;
     let out = "";
     for (let x = 0; x < w; x += step) {
       const v = Math.round((h / 2 - step + (step * 2) * (Math.sin((2 * Math.PI * x) / 96) * 0.5 + 0.5)) / step) * step;
-      out += `<rect x="${x}" y="${v}" width="${step}" height="${step}" fill="${x % 48 === 0 ? p.primary : p.outline}"/>`;
+      const blinkFrame = x % 24 === 0;
+      out += `<rect${blinkFrame ? ` class="blink" style="animation-delay:${((x / 24) % 4) * 0.25}s"` : ""} x="${x}" y="${v}" width="${step}" height="${step}" fill="${x % 48 === 0 ? p.primary : p.outline}"/>`;
     }
     return out;
   },

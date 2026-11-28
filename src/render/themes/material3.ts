@@ -32,11 +32,14 @@ export const material3: Theme = {
     // One motif: the seed's organic language pushed to the far corner, masked by the
     // card, plus a quiet ring anchored to the avatar. The distant shapes turn slowly.
     `<path class="spin" d="${shape("flower", 862, 22, 210)}" fill="${p.primaryContainer}" opacity="${dark ? 0.28 : 0.5}"/>` +
-    `<path d="${shape("cookie12", 806, 262, 96)}" fill="${p.tertiaryContainer}" opacity="${dark ? 0.22 : 0.38}"/>` +
+    `<path class="spin-r" d="${shape("cookie12", 806, 262, 96)}" fill="${p.tertiaryContainer}" opacity="${dark ? 0.22 : 0.38}"/>` +
     `<circle cx="150" cy="150" r="124" fill="none" stroke="${p.primary}" stroke-width="1" stroke-dasharray="2 6" opacity="${dark ? 0.4 : 0.32}"/>`,
   divider: (p, _dark, w, h) => {
+    // One stroke only: the path is longer than the canvas and slides by exactly one
+    // period, so the wave loops without a seam and nothing doubles up underneath.
+    const period = 64;
     const pts: string[] = [];
-    for (let x = 0; x <= w + 96; x += 4) pts.push(`${x} ${(h / 2 + 6 * Math.sin((2 * Math.PI * x) / 64)).toFixed(1)}`);
-    return `<g clip-path="url(#w)"><path class="wave" d="M${pts.join(" L")}" fill="none" stroke="${p.primary}" stroke-width="6" stroke-linecap="round"/></g>`;
+    for (let x = 0; x <= w + period * 2; x += 4) pts.push(`${x} ${(h / 2 + 6 * Math.sin((2 * Math.PI * x) / period)).toFixed(1)}`);
+    return `<g clip-path="url(#w)"><path d="M${pts.join(" L")}" fill="none" stroke="${p.primary}" stroke-width="6" stroke-linecap="round"/></g>`;
   },
 };

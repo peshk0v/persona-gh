@@ -53,8 +53,21 @@ export const minimalism: Theme = {
     `<rect x="704" y="72" width="56" height="1" fill="${p.outline}"/>` +
     `<rect x="704" y="84" width="76" height="1" fill="${p.outline}"/>` +
     `<rect x="704" y="96" width="40" height="1" fill="${p.outlineVariant}"/>` +
-    `<rect x="704" y="196" width="10" height="10" fill="${p.primary}"/>`,
-  divider: (p, _dark, w, h) =>
-    `<rect x="0" y="${h / 2 - 0.5}" width="${w}" height="1" fill="${p.outline}"/>` +
-    `<rect x="0" y="${h / 2 - 0.5}" width="120" height="1" fill="${p.primary}"/>`,
+    `<rect class="float" style="animation-delay:.2s" x="704" y="196" width="10" height="10" fill="${p.primary}"/>`,
+  divider: (p, _dark, w, h) => {
+    // A single hairline with two fixed end ticks; one short accent segment crosses it
+    // slowly and disappears into the right tick instead of bouncing back.
+    const y = h / 2 - 0.5;
+    const len = 72;
+    const range = w - len;
+    return (
+      `<rect x="0" y="${y}" width="${w}" height="1" fill="${p.outline}"/>` +
+      `<rect x="0" y="${y - 3}" width="1" height="7" fill="${p.outline}"/>` +
+      `<rect x="${w - 1}" y="${y - 3}" width="1" height="7" fill="${p.outline}"/>` +
+      `<rect x="0" y="${y - 1}" width="${len}" height="3" fill="${p.primary}">` +
+      `<animateTransform attributeName="transform" type="translate" values="0 0;${range} 0;${range} 0;0 0" keyTimes="0;.7;.78;1" dur="10s" repeatCount="indefinite"/>` +
+      `<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.05;.66;.72;1" dur="10s" repeatCount="indefinite"/>` +
+      `</rect>`
+    );
+  },
 };
