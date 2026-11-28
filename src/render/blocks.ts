@@ -1,4 +1,5 @@
 import { chip, chipSurface, esc, fit, framePath, icon, mix, pop, shape, surface, svg, textWidth, txt, wrap } from "./kit";
+import { contrast, ink as inkOn } from "./themes/color";
 import type { Theme } from "./themes";
 import type { Config, Data, Icons, LinkButton, Palette, Repo, ShapeName, Social } from "./types";
 
@@ -145,13 +146,16 @@ export function hero(ctx: Ctx, avatar: string | null) {
     b.push(txt(x, subBase + n * subLH, line, 19, p.onSurfaceVariant, { cls: "up", delay: 0.35 + n * 0.08 }));
   });
   let cx2 = x;
+  // Chips live in the same text column as the name: the hero art on the right
+  // must never sit under a chip label.
+  const heroRight = W - 24 - (th.heroInset ?? 0);
   c.hero.chips.forEach((item, n) => {
     // keep every chip: trim the label to the space that is left instead of dropping it
-    const avail = W - 24 - cx2;
+    const avail = heroRight - cx2;
     if (avail < 70) return;
     const label = fit(item.label, 15, avail - 28 - (item.icon ? 26 : 0), 500, scale, th.mono);
     const [g, w] = chip(i, p, cx2, chipsTop, label, { icon: item.icon, delay: 0.6 + n * 0.1, style: "tonal", th, dark, scale, mono: th.mono });
-    if (cx2 + w > W - 24) return;
+    if (cx2 + w > heroRight) return;
     b.push(g);
     cx2 += w + 8;
   });
@@ -332,17 +336,23 @@ export function card(ctx: Ctx, repo: Repo, index: number) {
     b.push(txt(tx, 142 + n * 21, line, 15, p.onSurfaceVariant, { cls: "up", delay: d0 + 0.18 + n * 0.05 }));
   });
   // the footer is anchored to the bottom of the card body so it cannot spill out
+  const starLabel = String(repo.stars);
+  const sw = textWidth(starLabel, 14, 600, ms(th, 600), th.mono);
+  const starX = cw - 24 - sw - 26;
   const tagY = ch - 48;
+  const tagRight = Math.max(tx, starX - 10);
   let x = tx;
   v.tags.forEach((tag, n) => {
-    const [g, chipW] = chip(i, p, x, tagY, tag, { delay: d0 + 0.3 + n * 0.06, h: 28, size: 13, style: "tonal", th, dark, scale: ms(th, 500), mono: th.mono });
+    const room = tagRight - x - 28;
+    if (room < 24) return;
+    const label = fit(tag, 13, room, 500, ms(th, 500), th.mono);
+    const [g, chipW] = chip(i, p, x, tagY, label, { delay: d0 + 0.3 + n * 0.06, h: 28, size: 13, style: "tonal", th, dark, scale: ms(th, 500), mono: th.mono });
+    if (x + chipW > tagRight) return;
     b.push(g);
     x += chipW + 6;
   });
-  const label = String(repo.stars);
-  const sw = textWidth(label, 14, 600, ms(th, 600), th.mono);
   b.push(pop(
-    icon(i, "star", cw - 24 - sw - 26, ch - 44, 19, p.primary) + txt(cw - 24, ch - 29, label, 14, p.onSurfaceVariant, { weight: 600, anchor: "end" }),
+    icon(i, "star", starX, ch - 44, 19, p.primary) + txt(cw - 24, ch - 29, starLabel, 14, p.onSurfaceVariant, { weight: 600, anchor: "end" }),
     d0 + 0.4,
   ));
   return svg(w, h, b.join(""), v.title, c.motion, { th, dark, p, backdrop: pad === 0 });
@@ -414,7 +424,9 @@ export function stats(ctx: Ctx) {
         return;
       }
       const lvl = day.c === 0 ? 0 : Math.min(4, 1 + Math.floor((3 * day.c) / peak + 0.5));
-      const fg = lvl >= 3 ? p.onPrimary : p.onSurfaceVariant;
+      // Pick ink from the cell itself: a fixed threshold dropped the day number on
+      // mid-tone cells, which are the most common ones in a heatmap.
+      const fg = inkOn(levels[lvl]);
       // Only the current day pulses: one live element per chart, the rest stay still.
       const tone = day.today ? ` class="pulse" style="animation-delay:${delay.toFixed(3)}s"` : "";
       let cell = `<rect${tone} x="${x.toFixed(1)}" y="${y}" width="${cw.toFixed(1)}" height="${ch}" rx="${cellRx}" fill="${levels[lvl]}"/>`;
@@ -432,13 +444,36 @@ export function stats(ctx: Ctx) {
     const gaps = 4 * (langs.length - 1);
     const widths = langs.map(([, v]) => Math.max(8, ((bw - gaps) * v) / total));
     const k = (bw - gaps) / (widths.reduce((a, v) => a + v, 0) || 1);
+    const bars: { x: number; w: number }[] = [];
     let sx = 28;
     const segs = widths.map((sw, n) => {
-      const r = `<rect x="${sx.toFixed(1)}" y="${ly + 12}" width="${(sw * k).toFixed(1)}" height="14" rx="${th.radius.bar}" fill="${colors[n % colors.length]}"/>`;
-      sx += sw * k + 4;
-      return r;
+      const w = sw * k;
+      const x = sx;
+      bars.push({ x, w });
+      sx += w + 4;
+      return `<rect x="${x.toFixed(1)}" y="${ly + 12}" width="${w.toFixed(1)}" height="14" rx="${th.radius.bar}" fill="${colors[n % colors.length]}"/>`;
     });
     b.push(`<g class="grow" style="animation-delay:.4s">${segs.join("")}</g>`);
+    if (bars.length) {
+      // A clipped specular sweep crosses the finished bar. Clipping to the actual
+      // segments keeps the gaps and the legend untouched.
+      const sheenW = 90;
+      const clip = bars.map(({ x, w }) => `<rect x="${x.toFixed(1)}" y="${ly + 12}" width="${w.toFixed(1)}" height="14" rx="${th.radius.bar}"/>`).join("");
+      const range = bw + sheenW;
+      b.push(
+        `<linearGradient id="langSheen" x1="0" y1="0" x2="1" y2="0">` +
+          `<stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>` +
+          `<stop offset=".45" stop-color="#FFFFFF" stop-opacity=".55"/>` +
+          `<stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>` +
+          `</linearGradient>` +
+          `<clipPath id="langClip">${clip}</clipPath>` +
+          `<g clip-path="url(#langClip)" opacity=".55">` +
+          `<rect x="${(28 - sheenW).toFixed(1)}" y="${ly + 12}" width="${sheenW}" height="14" fill="url(#langSheen)">` +
+          `<animateTransform attributeName="transform" type="translate" values="0 0;${range.toFixed(1)} 0;${range.toFixed(1)} 0" keyTimes="0;.72;1" dur="5.6s" repeatCount="indefinite"/>` +
+          `</rect>` +
+          `</g>`,
+      );
+    }
     legend.forEach(([lx, lrow, label], n) => {
       const ly2 = ly + 50 + lrow * 26;
       const dot = th.dot === "circle"
@@ -468,12 +503,19 @@ export function streak(ctx: Ctx) {
     const tile = th.tile(p, dark);
     b.push(`<g class="up" style="animation-delay:${(0.1 + n * 0.1).toFixed(2)}s">`);
     b.push(surface({ ...tile, fill: n ? p.surfaceContainerHigh : p.primaryContainer, rx: th.radius.streak }, tx, ty, tw, 100));
+    if (!n) b.push(`<circle class="pulse" cx="${tx + tw - 18}" cy="${ty + 18}" r="5" fill="${p.primary}" opacity=".8"/>`);
     b.push(pop(`<path d="${framePath(th.iconShape ?? sh, tx + 52, ty + 50, 30, th.radius.tile)}" fill="${n ? p.secondaryContainer : p.primary}"/>`, 0.2 + n * 0.1));
     b.push(icon(i, ic, tx + 38, ty + 36, 28, n ? p.onSecondaryContainer : p.onPrimary));
     const num = String(value);
     const fg = n ? p.onSurface : p.onPrimaryContainer;
-    const nw = textWidth(num, 40, 700, ms(th, 700), th.mono);
-    b.push(txt(tx + 100, ty + 56, num, 40, fg, { weight: 700 }));
+    // Number + unit share the tile; long streaks should shrink instead of
+    // pushing the unit past the right edge.
+    const daysW = textWidth(s.days, 16, 600, ms(th, 600), th.mono);
+    const numW = textWidth(num, 40, 700, ms(th, 700), th.mono);
+    const avail = tw - 100 - 14;
+    const numSize = numW + 10 + daysW > avail ? Math.max(16, (40 * (avail - daysW - 10)) / Math.max(1, numW)) : 40;
+    const nw = numSize === 40 ? numW : textWidth(num, numSize, 700, ms(th, 700), th.mono);
+    b.push(txt(tx + 100, ty + 56, num, numSize, fg, { weight: 700 }));
     b.push(txt(tx + 100 + nw + 10, ty + 56, s.days, 16, fg, { weight: 600 }));
     b.push(txt(tx + 100, ty + 80, fit(label, 15, tw - 120, 500, ms(th, 500), th.mono), 15, n ? p.onSurfaceVariant : p.onPrimaryContainer, { weight: 500 }));
     b.push("</g>");
@@ -482,11 +524,6 @@ export function streak(ctx: Ctx) {
 }
 
 // Socials
-function luminance(hex: string) {
-  const [r, g, b] = [0, 2, 4].map((k) => parseInt(hex.slice(k, k + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
 export function socialLabel(icons: Icons, item: Social) {
   if (item.icon.startsWith("brand:")) {
     const b = icons.brand[item.icon.slice(6)];
@@ -502,7 +539,10 @@ export function socialLabel(icons: Icons, item: Social) {
 function socialColors(p: Palette, icons: Icons, item: Social, fill: Config["socials"]["fill"], th: Theme, dark: boolean) {
   if (fill === "brand") {
     const hex = item.icon.startsWith("brand:") ? icons.brand[item.icon.slice(6)]?.c : undefined;
-    if (hex) return { bg: `#${hex}`, fg: luminance(hex) > 0.45 ? "#1b1b1f" : "#ffffff", stroke: "", bevel: undefined };
+    if (hex) {
+      const bg = `#${hex}`;
+      return { bg, fg: contrast(bg, "#ffffff") >= contrast(bg, "#000000") ? "#ffffff" : "#000000", stroke: "", bevel: undefined };
+    }
     return { bg: p.primary, fg: p.onPrimary, stroke: "", bevel: th.chip(p, dark, "filled").bevel };
   }
   if (fill === "outlined" && th.embedFont) return { bg: "none", fg: p.onSurfaceVariant, stroke: p.outline, bevel: undefined };
@@ -525,7 +565,8 @@ function socialPiece({ c, p, i, th, dark }: Ctx, item: Social, n: number): Piece
   const stroke = col.stroke ? ` stroke="${col.stroke}" stroke-width="${th.line.hairline}"` : "";
   const delay = n * 0.06;
   if (st.variant === "chip") {
-    const label = socialLabel(i, item);
+    const raw = socialLabel(i, item);
+    const label = fit(raw, 16, 220, 600, ms(th, 600), th.mono);
     const h = 48;
     const w = 18 + 24 + 10 + textWidth(label, 16, 600, ms(th, 600), th.mono) + 20;
     const rx = th.embedFont ? (st.shape === "soft" ? 16 : 24) : th.radius.social;
@@ -538,7 +579,7 @@ function socialPiece({ c, p, i, th, dark }: Ctx, item: Social, n: number): Piece
         txt(52, 30, label, 16, col.fg, { weight: 600 }),
       delay,
     );
-    return { body, w, h, title: label };
+    return { body, w, h, title: raw };
   }
   const kind = th.socialShape ?? st.shape ?? (n % 2 ? "cookie" : "cookie12");
   const frame =
@@ -553,11 +594,13 @@ function buttonPiece({ p, i, th, dark }: Ctx, btn: LinkButton, n: number): Piece
   const h = 56;
   const size = 17;
   const iw = btn.icon ? 32 : 0;
-  const w = 56 + iw + textWidth(btn.label, size, 600, ms(th, 600), th.mono);
+  // Keep a single link from turning into an image wider than the 840px column.
+  const label = fit(btn.label, size, 320, 600, ms(th, 600), th.mono);
+  const w = 56 + iw + textWidth(label, size, 600, ms(th, 600), th.mono);
   const spec = th.chip(p, dark, btn.style === "filled" ? "filled" : "tonal");
   let body = surface({ fill: spec.fill, rx: th.radius.button, stroke: spec.stroke, strokeWidth: spec.strokeWidth, filter: spec.filter, dash: spec.dash, shadow: spec.shadow, bevel: spec.bevel }, 0, 0, w, h);
   if (btn.icon) body += icon(i, btn.icon, 28, (h - 22) / 2, 22, spec.fg);
-  body += txt(28 + iw, h / 2 + 6, btn.label, size, spec.fg, { weight: 600 });
+  body += txt(28 + iw, h / 2 + 6, label, size, spec.fg, { weight: 600 });
   return { body: pop(body, n * 0.08), w, h, title: btn.label };
 }
 

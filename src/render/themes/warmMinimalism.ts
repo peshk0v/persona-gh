@@ -1,4 +1,4 @@
-import { mix, shade, tint } from "./color";
+import { ensureContrast, mix, shade, tint } from "./color";
 import { makePalette } from "./common";
 import type { Theme } from "./types";
 
@@ -19,6 +19,7 @@ export const warmMinimalism: Theme = {
   iconShape: "square",
   avatarShape: "soft",
   socialShape: "soft",
+  heroInset: 170,
   avatar: (p) => ({
     halo: { fill: p.primaryContainer, opacity: 0.8 },
     frame: { fill: p.surfaceContainerHigh, stroke: p.outline, strokeWidth: 1.5 },
@@ -27,10 +28,10 @@ export const warmMinimalism: Theme = {
     spin: false,
   }),
   palette: (seed, _scheme, dark) => {
-    const primary = dark ? mix(seed, "#E8D5B7", 0.48) : mix(seed, "#8C6B4F", 0.48);
-    const secondary = mix(primary, dark ? "#C4A484" : "#B08968", 0.5);
-    const tertiary = mix(primary, dark ? "#A3B18A" : "#7C8B5A", 0.55);
     const surface = dark ? "#1C1917" : "#FAF7F2";
+    const primary = ensureContrast(dark ? mix(seed, "#E8D5B7", 0.48) : mix(seed, "#8C6B4F", 0.48), surface, 4.5);
+    const secondary = ensureContrast(mix(primary, dark ? "#C4A484" : "#B08968", 0.5), surface, 3);
+    const tertiary = ensureContrast(mix(primary, dark ? "#A3B18A" : "#7C8B5A", 0.55), surface, 3);
     return makePalette({
       surface,
       surfaceContainerLow: dark ? "#26221E" : "#F3EDE4",

@@ -18,11 +18,13 @@ export const minimalism: Theme = {
   iconShape: "square",
   avatarShape: "square",
   socialShape: "square",
+  heroInset: 160,
   avatar: (p) => ({ frame: { fill: p.surface, stroke: p.onSurface, strokeWidth: 1.5 }, inner: p.surfaceContainerLow, icon: p.onSurface }),
   palette: (seed, _scheme, dark) => {
-    const a = accent(seed, dark);
+    const surface = dark ? "#0B0C0E" : "#FFFFFF";
+    const a = accent(seed, dark, surface);
     return makePalette({
-      surface: dark ? "#0B0C0E" : "#FFFFFF",
+      surface,
       surfaceContainerLow: dark ? "#121316" : "#FBFBFB",
       surfaceContainer: dark ? "#17191C" : "#F5F5F5",
       surfaceContainerHigh: dark ? "#1E2024" : "#EFEFEF",

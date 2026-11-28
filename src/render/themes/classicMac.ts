@@ -1,5 +1,5 @@
 import { esc } from "../kit";
-import { shade, tint } from "./color";
+import { ensureContrast, shade, tint } from "./color";
 import { makePalette } from "./common";
 import type { Theme } from "./types";
 
@@ -21,6 +21,7 @@ export const classicMac: Theme = {
   avatarShape: "square",
   socialShape: "square",
   cardPad: 4,
+  pixel: true,
   avatar: (p) => ({
     halo: { fill: "url(#macDither)" },
     frame: { fill: p.surface, stroke: p.onSurface, strokeWidth: 2 },
@@ -29,9 +30,9 @@ export const classicMac: Theme = {
     spin: false,
   }),
   palette: (seed, _scheme, dark) => {
-    const primary = dark ? tint(seed, 0.32) : shade(seed, 0.18);
     const inkColor = dark ? "#FFFFFF" : "#000000";
     const paper = dark ? "#000000" : "#FFFFFF";
+    const primary = ensureContrast(dark ? tint(seed, 0.32) : shade(seed, 0.18), paper, 4.5);
     return makePalette({
       surface: paper,
       surfaceContainerLowest: paper,

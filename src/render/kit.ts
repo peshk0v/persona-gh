@@ -165,23 +165,32 @@ export function framePath(kind: ShapeName | "square" | undefined, cx: number, cy
 // the whole canvas therefore read as flat frames, which is intended (there is no room
 // to show a shadow), while padded surfaces get a real offset shadow.
 export function surface(spec: SurfaceSpec, x: number, y: number, w: number, h: number, extra = "") {
-  const shape = (sx: number, sy: number) => {
-    const stroke = spec.stroke ? ` stroke="${spec.stroke}" stroke-width="${spec.strokeWidth ?? 1}"` : "";
-    const dash = spec.dash ? ` stroke-dasharray="${spec.dash}"` : "";
-    const op = spec.opacity !== undefined ? ` opacity="${spec.opacity}"` : "";
-    return (
-      `<rect x="${+sx.toFixed(2)}" y="${+sy.toFixed(2)}" width="${+w.toFixed(2)}" height="${+h.toFixed(2)}" rx="${spec.rx}"${stroke}${dash}${op}` +
-      ` fill="${spec.fill}"/>`
-    );
+  const r = (v: number) => +v.toFixed(2);
+  const sw = spec.stroke ? Math.max(0, spec.strokeWidth ?? 1) : 0;
+  const opacity = spec.opacity !== undefined ? ` opacity="${spec.opacity}"` : "";
+  const body = (filter: string) => {
+    const f = filter ? ` filter="${filter}"` : "";
+    return `<rect x="${r(x)}" y="${r(y)}" width="${r(w)}" height="${r(h)}" rx="${spec.rx}"${f} fill="${spec.fill}"${opacity}/>`;
   };
-  // A filter or shadow changes the rendered bounds, so draw the body first under the
-  // filter and the stroke on top: a shadowed stroke would be redrawn from its own
-  // output and produce a doubled, clipped halo.
-  const filtered = !!(spec.filter || spec.shadow);
+  const filtered = !!spec.filter;
   let out = "";
-  if (spec.shadow) out += `<rect x="${+(x + spec.shadow.dx).toFixed(2)}" y="${+(y + spec.shadow.dy).toFixed(2)}" width="${+w.toFixed(2)}" height="${+h.toFixed(2)}" rx="${spec.rx}" fill="${spec.shadow.color}"/>`;
-  if (filtered) out += `<rect x="${+x.toFixed(2)}" y="${+y.toFixed(2)}" width="${+w.toFixed(2)}" height="${+h.toFixed(2)}" rx="${spec.rx}"${spec.filter ? ` filter="${spec.filter}"` : ""} fill="${spec.fill}"/>`;
-  out += shape(x, y) + extra;
+  if (spec.shadow) {
+    out += `<rect x="${r(x + spec.shadow.dx)}" y="${r(y + spec.shadow.dy)}" width="${r(w)}" height="${r(h)}" rx="${spec.rx}" fill="${spec.shadow.color}"/>`;
+  }
+  // A filter already returns the source shape, so painting the body again would
+  // double the alpha of translucent glass. Draw it once, under the filter.
+  out += body(filtered ? spec.filter! : "") + extra;
+  // The stroke is drawn inside the bounds: a centered stroke on a full-width card
+  // loses half of its width to the viewBox edge and reads as a dirty hairline.
+  if (sw > 0) {
+    const bw = Math.max(0, w - sw);
+    const bh = Math.max(0, h - sw);
+    const brx = Math.max(0, spec.rx - sw / 2);
+    const dash = spec.dash ? ` stroke-dasharray="${spec.dash}"` : "";
+    out +=
+      `<rect x="${r(x + sw / 2)}" y="${r(y + sw / 2)}" width="${r(bw)}" height="${r(bh)}" rx="${r(brx)}"` +
+      ` fill="none" stroke="${spec.stroke}" stroke-width="${sw}"${dash}${opacity}/>`;
+  }
   // Classic two-tone 3D edges (Windows 95 and friends). Each layer is an L-shaped
   // polygon along the top/left and bottom/right, so the corners miter like real bevels.
   if (spec.bevel) {
@@ -195,22 +204,27 @@ export function surface(spec: SurfaceSpec, x: number, y: number, w: number, h: n
       const bwid = w - inset * 2;
       const bhei = h - inset * 2;
       out +=
-        `<path d="M${+bx.toFixed(2)} ${+(by + bhei).toFixed(2)} L${+bx.toFixed(2)} ${+by.toFixed(2)} ` +
-        `L${+(bx + bwid).toFixed(2)} ${+by.toFixed(2)} L${+(bx + bwid - bw).toFixed(2)} ${+(by + bw).toFixed(2)} ` +
-        `L${+(bx + bw).toFixed(2)} ${+(by + bw).toFixed(2)} L${+(bx + bw).toFixed(2)} ${+(by + bhei - bw).toFixed(2)} Z" fill="${light}"/>`;
+        `<path d="M${r(bx)} ${r(by + bhei)} L${r(bx)} ${r(by)} ` +
+        `L${r(bx + bwid)} ${r(by)} L${r(bx + bwid - bw)} ${r(by + bw)} ` +
+        `L${r(bx + bw)} ${r(by + bw)} L${r(bx + bw)} ${r(by + bhei - bw)} Z" fill="${light}"/>`;
       out +=
-        `<path d="M${+(bx + bwid).toFixed(2)} ${+by.toFixed(2)} L${+(bx + bwid).toFixed(2)} ${+(by + bhei).toFixed(2)} ` +
-        `L${+bx.toFixed(2)} ${+(by + bhei).toFixed(2)} L${+(bx + bw).toFixed(2)} ${+(by + bhei - bw).toFixed(2)} ` +
-        `L${+(bx + bwid - bw).toFixed(2)} ${+(by + bhei - bw).toFixed(2)} L${+(bx + bwid - bw).toFixed(2)} ${+(by + bw).toFixed(2)} Z" fill="${dark}"/>`;
+        `<path d="M${r(bx + bwid)} ${r(by)} L${r(bx + bwid)} ${r(by + bhei)} ` +
+        `L${r(bx)} ${r(by + bhei)} L${r(bx + bw)} ${r(by + bhei - bw)} ` +
+        `L${r(bx + bwid - bw)} ${r(by + bhei - bw)} L${r(bx + bwid - bw)} ${r(by + bw)} Z" fill="${dark}"/>`;
       inset += bw;
     }
   }
   for (const b of spec.innerBorders ?? []) {
-    const rx = Math.max(0, spec.rx - b.inset);
+    // Inset the stroke by half its width so it sits fully inside the frame and
+    // never paints over the fill with a second, re-mapped gradient.
+    const bi = b.inset + b.width / 2;
+    const bw = Math.max(0, w - bi * 2);
+    const bh = Math.max(0, h - bi * 2);
+    const brx = Math.max(0, spec.rx - bi);
     out +=
-      `<rect x="${+(x + b.inset).toFixed(2)}" y="${+(y + b.inset).toFixed(2)}" ` +
-      `width="${+(w - b.inset * 2).toFixed(2)}" height="${+(h - b.inset * 2).toFixed(2)}" ` +
-      `rx="${rx}" fill="${spec.fill}" stroke="${b.stroke}" stroke-width="${b.width}"/>`;
+      `<rect x="${r(x + bi)}" y="${r(y + bi)}" ` +
+      `width="${r(bw)}" height="${r(bh)}" ` +
+      `rx="${r(brx)}" fill="none" stroke="${b.stroke}" stroke-width="${b.width}"/>`;
   }
   return out;
 }
@@ -296,6 +310,16 @@ export interface SvgOptions {
   backdrop?: boolean;
 }
 
+/** SMIL is not affected by the CSS reduced-motion rule, so a disabled card has to
+ *  lose its animate nodes as well. */
+function stripSmil(s: string) {
+  return s
+    .replace(/<animateTransform\b[^>]*\/>/g, "")
+    .replace(/<animate\b[^>]*\/>/g, "")
+    .replace(/<animate\b[^>]*>[\s\S]*?<\/animate>/g, "")
+    .replace(/<animateTransform\b[^>]*>[\s\S]*?<\/animateTransform>/g, "");
+}
+
 export function svg(w: number, h: number, body: string, title: string, motion = true, opts: SvgOptions = {}) {
   const th = opts.th;
   const useEmbedded = !th || th.embedFont;
@@ -319,8 +343,9 @@ export function svg(w: number, h: number, body: string, title: string, motion = 
   const content = (defs ? `<defs>${defs}</defs>` : "") + backdrop + body;
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ` +
-    `width="${+w.toFixed(2)}" height="${+h.toFixed(2)}" viewBox="0 0 ${+w.toFixed(2)} ${+h.toFixed(2)}" role="img" aria-label="${esc(title)}">` +
-    `<title>${esc(title)}</title><style>${css}</style>${content}</svg>`
+    `width="${+w.toFixed(2)}" height="${+h.toFixed(2)}" viewBox="0 0 ${+w.toFixed(2)} ${+h.toFixed(2)}"` +
+    `${th?.pixel ? ' shape-rendering="crispEdges"' : ""} role="img" aria-label="${esc(title)}">` +
+    `<title>${esc(title)}</title><style>${css}</style>${motion ? content : stripSmil(content)}</svg>`
   );
 }
 

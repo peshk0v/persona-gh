@@ -1,5 +1,5 @@
 import { esc, surface } from "../kit";
-import { ink, mix, shade, tint } from "./color";
+import { ensureContrast, ink, mix, shade, tint } from "./color";
 import { makePalette } from "./common";
 import type { BevelSpec, Theme } from "./types";
 
@@ -25,12 +25,18 @@ function windowBevel(dark: boolean): BevelSpec {
 }
 
 function sunken(dark: boolean): BevelSpec {
+  // Canonical Windows 95 sunken field: dark gray then black on the top/left,
+  // white then light gray on the bottom/right. The old insets were inverted.
   return {
-    inset: true,
-    layers: [
-      { light: dark ? "#4A4A4A" : "#FFFFFF", dark: dark ? "#141414" : "#808080", width: 1 },
-      { light: dark ? "#383838" : "#DFDFDF", dark: "#000000", width: 1 },
-    ],
+    layers: dark
+      ? [
+          { light: "#050505", dark: "#3A3A3A", width: 1 },
+          { light: "#000000", dark: "#4A4A4A", width: 1 },
+        ]
+      : [
+          { light: "#808080", dark: "#FFFFFF", width: 1 },
+          { light: "#000000", dark: "#DFDFDF", width: 1 },
+        ],
   };
 }
 
@@ -52,6 +58,7 @@ export const windows95: Theme = {
   avatarShape: "square",
   socialShape: "square",
   cardPad: 0,
+  pixel: true,
   avatar: (p, dark) => ({
     halo: { fill: p.primary },
     frame: { fill: dark ? FACE_DARK : FACE_LIGHT, stroke: "#000000", strokeWidth: 2 },
@@ -60,7 +67,8 @@ export const windows95: Theme = {
     spin: false,
   }),
   palette: (seed, _scheme, dark) => {
-    const primary = dark ? tint(seed, 0.2) : shade(seed, 0.28);
+    const face = dark ? FACE_DARK : FACE_LIGHT;
+    const primary = ensureContrast(dark ? tint(seed, 0.2) : shade(seed, 0.28), face, 4.5);
     const primaryContainer = dark ? mix(primary, "#000040", 0.62) : mix(primary, "#000080", 0.68);
     return makePalette({
       surface: dark ? "#173A3A" : "#008080",

@@ -18,6 +18,7 @@ export const bentoGrid: Theme = {
   iconShape: "square",
   avatarShape: "square",
   socialShape: "square",
+  heroInset: 190,
   avatar: (p) => ({
     halo: { fill: p.secondaryContainer },
     frame: { fill: p.primaryContainer, stroke: p.outlineVariant, strokeWidth: 1.5 },
@@ -25,9 +26,10 @@ export const bentoGrid: Theme = {
     icon: p.onPrimaryContainer,
   }),
   palette: (seed, _scheme, dark) => {
-    const a = accent(seed, dark);
+    const surface = dark ? "#101216" : "#F3F5F8";
+    const a = accent(seed, dark, surface);
     return makePalette({
-      surface: dark ? "#101216" : "#F3F5F8",
+      surface,
       surfaceContainerLow: dark ? "#171A1F" : "#E9EDF3",
       surfaceContainer: dark ? "#1B1F25" : "#F8FAFC",
       surfaceContainerHigh: dark ? "#21262D" : "#FFFFFF",

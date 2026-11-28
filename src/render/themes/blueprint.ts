@@ -1,4 +1,4 @@
-import { ink, mix, shade, tint } from "./color";
+import { ensureContrast, ink, mix, shade, tint } from "./color";
 import { makePalette } from "./common";
 import type { Theme } from "./types";
 
@@ -27,10 +27,11 @@ export const blueprint: Theme = {
     spin: false,
   }),
   palette: (seed, _scheme, dark) => {
-    const primary = dark ? mix(tint(seed, 0.22), "#6FD0FF", 0.8) : mix(shade(seed, 0.12), "#0B5C8F", 0.82);
+    const surface = dark ? "#061A2B" : "#F2F7FC";
+    const primary = ensureContrast(dark ? mix(tint(seed, 0.22), "#6FD0FF", 0.8) : mix(shade(seed, 0.12), "#0B5C8F", 0.82), surface, 4.5);
     const primaryContainer = dark ? mix(primary, "#000000", 0.62) : tint(primary, 0.78);
     return makePalette({
-      surface: dark ? "#061A2B" : "#F2F7FC",
+      surface,
       surfaceContainerLowest: dark ? "#041320" : "#FFFFFF",
       surfaceContainerLow: dark ? "#0A2338" : "#EAF2F9",
       surfaceContainer: dark ? "#0C2A42" : "#E3EDF7",
@@ -51,12 +52,12 @@ export const blueprint: Theme = {
       onTertiaryContainer: dark ? "#FFE3AE" : "#4A3410",
     });
   },
-  card: (p) => ({ fill: p.surfaceContainerLow, rx: 0, stroke: p.outline, strokeWidth: 1.5 }),
-  project: (p) => ({ fill: p.surfaceContainer, rx: 0, stroke: p.outline, strokeWidth: 1.5 }),
+  card: (p) => ({ fill: "none", rx: 0, stroke: p.outline, strokeWidth: 1.5 }),
+  project: (p) => ({ fill: "none", rx: 0, stroke: p.outline, strokeWidth: 1.5 }),
   inner: (p) => ({ fill: p.surfaceContainerLowest, rx: 0, stroke: p.outlineVariant, strokeWidth: 1, dash: "6 4" }),
   tile: (p) => ({ fill: p.surfaceContainerHigh, rx: 0, stroke: p.outline, strokeWidth: 1 }),
   subtle: (p) => ({ fill: p.surfaceContainerHigh, rx: 0, stroke: p.outlineVariant, strokeWidth: 1, dash: "4 3" }),
-  row: (p) => ({ fill: p.surfaceContainerLow, rx: 0, stroke: p.outline, strokeWidth: 1.5 }),
+  row: (p) => ({ fill: "none", rx: 0, stroke: p.outline, strokeWidth: 1.5 }),
   rowFill: (p) => p.surfaceContainerLow,
   chip: (p, _dark, variant) => {
     if (variant === "filled") return { fill: p.primary, fg: p.onPrimary, rx: 0 };
@@ -86,5 +87,6 @@ export const blueprint: Theme = {
   },
   backdrop: (p, _dark, w, h) =>
     `<rect x="0" y="0" width="${w}" height="${h}" fill="${p.surface}"/>` +
-    `<rect x="0" y="0" width="${w}" height="${h}" fill="url(#bpGrid)"/>`,
+    `<rect x="0" y="0" width="${w}" height="${h}" fill="url(#bpFine)" opacity=".42"/>` +
+    `<rect x="0" y="0" width="${w}" height="${h}" fill="url(#bpGrid)" opacity=".72"/>`,
 };

@@ -18,6 +18,8 @@ export const retropixel: Theme = {
   avatarShape: "square",
   socialShape: "square",
   cardPad: 6,
+  pixel: true,
+  heroInset: 160,
   avatar: (p) => ({
     halo: { fill: p.primary },
     frame: { fill: p.primaryContainer, stroke: p.onSurface, strokeWidth: 3 },
@@ -26,9 +28,10 @@ export const retropixel: Theme = {
     spin: false,
   }),
   palette: (seed, _scheme, dark) => {
-    const a = accent(seed, dark);
+    const surface = dark ? "#17151F" : "#F7F3E8";
+    const a = accent(seed, dark, surface);
     return makePalette({
-      surface: dark ? "#17151F" : "#F7F3E8",
+      surface,
       surfaceContainerLow: dark ? "#211D2B" : "#EFE8D6",
       surfaceContainer: dark ? "#262230" : "#F2ECDC",
       surfaceContainerHigh: dark ? "#2D2838" : "#E9E0CB",
@@ -93,11 +96,15 @@ export const retropixel: Theme = {
   backdrop: (_p, _dark, w, h) => `<rect x="0" y="0" width="${w}" height="${h}" fill="url(#pxDots)" opacity=".16"/>`,
   divider: (p, _dark, w, h) => {
     // A stepped pixel sine quantised in 8px blocks: every third block blinks, like a
-    // sprite animating along the line.
+    // sprite animating along the line. Blocks stay inside the 28px strip instead of
+    // spilling past the bottom edge.
     const step = 8;
+    const rows = Math.max(1, Math.floor(h / step));
+    const base = Math.round((h - rows * step) / 2);
     let out = "";
-    for (let x = 0; x < w; x += step) {
-      const v = Math.round((h / 2 - step + (step * 2) * (Math.sin((2 * Math.PI * x) / 96) * 0.5 + 0.5)) / step) * step;
+    for (let x = 0; x + step <= w; x += step) {
+      const q = Math.min(rows - 1, Math.round((Math.sin((2 * Math.PI * x) / 96) * 0.5 + 0.5) * (rows - 1)));
+      const v = base + q * step;
       const blinkFrame = x % 24 === 0;
       out += `<rect${blinkFrame ? ` class="blink" style="animation-delay:${((x / 24) % 4) * 0.25}s"` : ""} x="${x}" y="${v}" width="${step}" height="${step}" fill="${x % 48 === 0 ? p.primary : p.outline}"/>`;
     }

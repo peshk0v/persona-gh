@@ -65,6 +65,11 @@ a {
   color: inherit;
 }
 
+:where(button, a, [role="radio"], [role="switch"]):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
 ::selection {
   background: var(--primary-container);
   color: var(--on-primary-container);
@@ -126,6 +131,7 @@ a {
   padding: 14px 24px;
   background: color-mix(in srgb, var(--surface) 82%, transparent);
   backdrop-filter: blur(18px);
+  transition: background-color .45s var(--ease);
 }
 
 .logo {
@@ -271,6 +277,7 @@ a {
   place-items: center;
   color: var(--on-surface-variant);
   flex: none;
+  transition: background-color .25s var(--ease), color .25s var(--ease);
 }
 
 .icon-btn.active {
@@ -538,6 +545,7 @@ a {
   display: flex;
   flex-direction: column;
   box-shadow: 0 24px 64px -24px rgb(0 0 0 / .45);
+  transition: background-color .45s var(--ease), color .45s var(--ease);
 }
 
 .sheet.side {
@@ -583,6 +591,30 @@ a {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  animation: sectionIn .38s cubic-bezier(.2, 0, 0, 1) both;
+}
+
+.sheet-section:nth-of-type(2) {
+  animation-delay: .04s;
+}
+
+.sheet-section:nth-of-type(3) {
+  animation-delay: .08s;
+}
+
+.sheet-section:nth-of-type(4) {
+  animation-delay: .12s;
+}
+
+@keyframes sectionIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .sheet-section h3 {
@@ -629,7 +661,7 @@ a {
   font-size: 15px;
   color: var(--on-surface);
   resize: none;
-  transition: box-shadow .25s var(--ease), border-radius .35s var(--ease);
+  transition: box-shadow .25s var(--ease), border-radius .35s var(--ease), background-color .35s var(--ease);
 }
 
 .field input:focus,
@@ -992,6 +1024,7 @@ a {
   background: var(--surface-container-high);
   padding: 24px;
   box-shadow: 0 32px 80px -24px rgb(0 0 0 / .5);
+  transition: background-color .45s var(--ease), color .45s var(--ease);
 }
 
 .dialog-hero {
@@ -1109,6 +1142,7 @@ a {
   place-items: center;
   color: var(--on-surface);
   background: var(--surface-container);
+  transition: background-color .18s var(--ease), color .18s var(--ease), border-radius .25s var(--ease);
 }
 
 .picker-cell:hover {
@@ -1190,6 +1224,15 @@ a {
   .spinning {
     animation: none;
   }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Themes */
@@ -1225,6 +1268,7 @@ a {
   overflow: hidden;
   border-radius: 11px;
   background: var(--surface-container-low);
+  transition: background-color .35s var(--ease), box-shadow .35s var(--ease);
 }
 
 .tp-blob {
@@ -1236,6 +1280,20 @@ a {
   border-radius: 50%;
   background: var(--primary-container);
   opacity: .75;
+  transition: transform .45s var(--ease), opacity .35s var(--ease);
+}
+
+.theme-card:hover .tp-blob {
+  transform: rotate(8deg) scale(1.08);
+}
+
+.theme-card:hover .tp-hero,
+.theme-card:hover .tp-line {
+  transform: translateX(3px);
+}
+
+.theme-card:hover .tp-chips i:nth-child(2) {
+  transform: translateY(-2px);
 }
 
 .tp-hero,
@@ -1244,6 +1302,7 @@ a {
   display: block;
   border-radius: 5px;
   background: var(--primary);
+  transition: transform .35s var(--ease);
 }
 
 .tp-hero {

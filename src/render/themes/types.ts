@@ -85,6 +85,8 @@ export interface Theme {
   /** Transparent margin around project cards reserved for a hard offset shadow.
    *  The card body keeps its 412x232 grid, so this only shifts its right/bottom edge. */
   cardPad?: number;
+  /** Disable shape antialiasing so 1-bit and pixel themes keep a hard grid. */
+  pixel?: boolean;
   heading: { weight: number; spacing: number; uppercase?: boolean };
   radius: ThemeRadius;
   line: ThemeLine;

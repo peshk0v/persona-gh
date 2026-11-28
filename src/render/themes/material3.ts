@@ -14,6 +14,7 @@ export const material3: Theme = {
   line: { hairline: 1, strong: 2, cell: 1.5 },
   badge: "circle",
   dot: "circle",
+  heroInset: 150,
   palette: (seed, scheme, dark) => palette(seed, scheme, dark),
   card: (p) => ({ fill: p.surfaceContainer, rx: 32 }),
   project: (p) => ({ fill: p.surfaceContainerHigh, rx: 28 }),
@@ -31,15 +32,26 @@ export const material3: Theme = {
   hero: (p, dark) =>
     // One motif: the seed's organic language pushed to the far corner, masked by the
     // card, plus a quiet ring anchored to the avatar. The distant shapes turn slowly.
+    `<circle cx="800" cy="40" r="210" fill="url(#m3Glow)"/>` +
     `<path class="spin" d="${shape("flower", 862, 22, 210)}" fill="${p.primaryContainer}" opacity="${dark ? 0.28 : 0.5}"/>` +
     `<path class="spin-r" d="${shape("cookie12", 806, 262, 96)}" fill="${p.tertiaryContainer}" opacity="${dark ? 0.22 : 0.38}"/>` +
-    `<circle cx="150" cy="150" r="124" fill="none" stroke="${p.primary}" stroke-width="1" stroke-dasharray="2 6" opacity="${dark ? 0.4 : 0.32}"/>`,
+    `<circle class="spin" cx="150" cy="150" r="124" fill="none" stroke="${p.primary}" stroke-width="1" stroke-dasharray="2 6" opacity="${dark ? 0.4 : 0.32}"/>`,
+  defs: (p, dark) =>
+    // The bloom under the organic art breathes in place; it is pure SMIL and needs
+    // no script or external asset.
+    `<radialGradient id="m3Glow" cx=".5" cy=".5" r=".5">` +
+    `<stop offset="0" stop-color="${p.primary}" stop-opacity="${dark ? 0.24 : 0.18}">` +
+    `<animate attributeName="stop-opacity" values="${dark ? "0.16;0.3;0.16" : "0.1;0.22;0.1"}" dur="7.5s" repeatCount="indefinite"/>` +
+    `</stop>` +
+    `<stop offset=".62" stop-color="${p.tertiary}" stop-opacity="${dark ? 0.1 : 0.08}"/>` +
+    `<stop offset="1" stop-color="${p.primary}" stop-opacity="0"/>` +
+    `</radialGradient>`,
   divider: (p, _dark, w, h) => {
     // One stroke only: the path is longer than the canvas and slides by exactly one
     // period, so the wave loops without a seam and nothing doubles up underneath.
     const period = 64;
     const pts: string[] = [];
     for (let x = 0; x <= w + period * 2; x += 4) pts.push(`${x} ${(h / 2 + 6 * Math.sin((2 * Math.PI * x) / period)).toFixed(1)}`);
-    return `<g clip-path="url(#w)"><path d="M${pts.join(" L")}" fill="none" stroke="${p.primary}" stroke-width="6" stroke-linecap="round"/></g>`;
+    return `<g clip-path="url(#w)"><path class="wave" d="M${pts.join(" L")}" fill="none" stroke="${p.primary}" stroke-width="6" stroke-linecap="round"/></g>`;
   },
 };

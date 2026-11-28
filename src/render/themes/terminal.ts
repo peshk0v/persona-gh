@@ -1,5 +1,5 @@
 import { esc } from "../kit";
-import { ink, mix, shade, tint } from "./color";
+import { ensureContrast, ink, mix, shade, tint } from "./color";
 import { makePalette } from "./common";
 import type { Theme } from "./types";
 
@@ -20,6 +20,7 @@ export const terminal: Theme = {
   avatarShape: "square",
   socialShape: "square",
   cardPad: 0,
+  heroInset: 238,
   avatar: (p) => ({
     halo: { fill: p.primaryContainer },
     frame: { fill: p.surfaceContainerLow, stroke: p.primary, strokeWidth: 1 },
@@ -28,18 +29,19 @@ export const terminal: Theme = {
     spin: false,
   }),
   palette: (seed, _scheme, dark) => {
-    const primary = dark ? tint(seed, 0.22) : shade(seed, 0.26);
-    const primaryContainer = dark ? mix(primary, "#000000", 0.72) : tint(primary, 0.84);
     // Light mode is a warm paper terminal, dark mode a green-black CRT. The two screens
     // are separate ramps instead of one shared formula that only worked for the dark one.
     const PAPER = "#FBF8F1";
     const INK = "#221E1A";
+    const surface = dark ? "#0B0D0C" : PAPER;
+    const primary = ensureContrast(dark ? tint(seed, 0.22) : shade(seed, 0.26), surface, 4.5);
+    const primaryContainer = dark ? mix(primary, "#000000", 0.72) : tint(primary, 0.84);
     const screen = (base: string) => (dark ? base : mix(PAPER, tint(seed, 0.92), 0.35));
     const secondary = dark ? tint(primary, 0.3) : mix(primary, "#000000", 0.1);
     const tertiary = dark ? tint(primary, 0.55) : mix(primary, "#FFFFFF", 0.25);
     const onNight = mix("#E8EDE9", seed, 0.12);
     return makePalette({
-      surface: dark ? "#0B0D0C" : PAPER,
+      surface,
       surfaceContainerLowest: dark ? "#070908" : "#FFFFFF",
       surfaceContainerLow: dark ? "#0D100F" : screen("#E9E4D8"),
       surfaceContainer: dark ? "#101413" : screen("#E4DECF"),
@@ -71,18 +73,30 @@ export const terminal: Theme = {
     return { fill: "none", fg: p.onSurface, rx: 0, stroke: p.outline, strokeWidth: 1 };
   },
   defs: (p, dark) =>
+    // Scanlines live in the paper fill, under every glyph: 1px lines on a 4px
+    // rhythm stay below the text instead of crossing it as an overlay.
     `<pattern id="crtPaper" width="4" height="4" patternUnits="userSpaceOnUse">` +
     `<rect width="4" height="4" fill="${p.surfaceContainerLow}"/>` +
-    `<rect width="4" height="1.5" fill="${p.onSurface}" opacity="${dark ? 0.14 : 0.05}"/>` +
-    `</pattern>`,
+    `<rect width="4" height="1" fill="${p.onSurface}" opacity="${dark ? 0.1 : 0.035}"/>` +
+    `</pattern>` +
+    `<linearGradient id="crtBeam" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0" stop-color="${p.primary}" stop-opacity="0"/>` +
+    `<stop offset=".5" stop-color="${p.primary}" stop-opacity="${dark ? 0.2 : 0.12}"/>` +
+    `<stop offset="1" stop-color="${p.primary}" stop-opacity="0"/>` +
+    `</linearGradient>`,
   hero: (p, _dark, login) => {
     const user = (login || "guest").slice(0, 16);
     return (
+      `<rect x="0" y="-34" width="840" height="68" fill="url(#crtBeam)">` +
+      `<animateTransform attributeName="transform" type="translate" values="0 0;0 334;0 334" keyTimes="0;.72;1" dur="9s" repeatCount="indefinite"/>` +
+      `</rect>` +
       `<rect x="0" y="0" width="840" height="1" fill="${p.primary}" opacity=".55"/>` +
       `<text x="626" y="42" fill="${p.onSurfaceVariant}" font-size="12">${esc(user)}@github</text>` +
       `<text x="626" y="68" fill="${p.primary}" font-size="14">$ whoami</text>` +
       `<text x="626" y="90" fill="${p.onSurface}" font-size="14">${esc(user)}</text>` +
-      `<rect class="blink" x="626" y="100" width="8" height="14" fill="${p.primary}"/>` +
+      `<rect x="626" y="100" width="8" height="14" fill="${p.primary}">` +
+      `<animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;.45;.5;.95;1" dur="1.05s" repeatCount="indefinite"/>` +
+      `</rect>` +
       `<path d="M626 124h190" stroke="${p.outlineVariant}" stroke-width="1" stroke-dasharray="2 4"/>`
     );
   },
