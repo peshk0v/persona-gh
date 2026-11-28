@@ -141,7 +141,7 @@ export const neumorphism: Theme = {
     `<rect x="704" y="190" width="68" height="68" rx="22" fill="none" stroke="url(#neuEdge)" stroke-width="1.5"/>` +
     `<circle class="breathe" cx="738" cy="224" r="9" fill="${p.primary}" opacity=".65"/>` +
     `</g>`,
-  backdrop: (p, _dark, w, h) => `<rect x="0" y="0" width="${w}" height="${h}" fill="url(#neuPaper)"/>`,
+  backdrop: undefined,
   divider: (p, _dark, w, h) => {
     const y = h / 2;
     const len = 120;
