@@ -353,6 +353,12 @@ export default function App() {
   };
 
   const shiftForSheet = wide && sheet ? 440 : 0;
+  const skin = getTheme(deferred.theme);
+  const radiusFor = (id: BlockId) =>
+    id === "projects" ? skin.radius.project :
+    id === "socials" ? skin.radius.social :
+    id === "buttons" ? skin.radius.button :
+    skin.radius.card;
 
   if (landing && from) {
     return (
@@ -443,7 +449,7 @@ export default function App() {
               onReorder={(next: BlockId[]) => setConfig((c) => ({ ...c, order: [...next, ...c.order.filter((b) => c.hidden.includes(b))] }))}
             >
               {visible.map((id) => (
-                <Block key={id} id={id} t={t} active={sheet === id} onEdit={id === "wave" ? undefined : () => setSheet(id as SheetId)} onHide={() => hide(id)}>
+                <Block key={id} id={id} t={t} radius={radiusFor(id)} active={sheet === id} onEdit={id === "wave" ? undefined : () => setSheet(id as SheetId)} onHide={() => hide(id)}>
                   <BlockView id={id} config={deferred} data={data} src={src} size={(n) => width(n) * Math.min(1, k)} fill={(n) => width(n) * k} ratio={ratio} />
                 </Block>
               ))}
@@ -534,13 +540,14 @@ function Backdrop() {
   );
 }
 
-function Block({ id, t, children, active, onEdit, onHide }: { id: BlockId; t: Dict; children: ReactNode; active: boolean; onEdit?: () => void; onHide: () => void }) {
+function Block({ id, t, radius, children, active, onEdit, onHide }: { id: BlockId; t: Dict; radius: number; children: ReactNode; active: boolean; onEdit?: () => void; onHide: () => void }) {
   const controls = useDragControls();
   return (
     <Reorder.Item
       value={id}
       as="div"
       className={`block${active ? " active" : ""}${onEdit ? " editable" : ""}`}
+      style={{ borderRadius: radius }}
       dragListener={false}
       dragControls={controls}
       initial={{ opacity: 0, scale: 0.96 }}

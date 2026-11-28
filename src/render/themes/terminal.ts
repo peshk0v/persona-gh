@@ -28,28 +28,30 @@ export const terminal: Theme = {
     spin: false,
   }),
   palette: (seed, _scheme, dark) => {
-    const primary = dark ? mix(tint(seed, 0.18), "#7CFFA0", 0.8) : mix(shade(seed, 0.18), "#0F5132", 0.8);
+    const primary = dark ? tint(seed, 0.22) : shade(seed, 0.26);
     const primaryContainer = dark ? mix(primary, "#000000", 0.72) : tint(primary, 0.84);
+    const screen = (base: string, amount: number) =>
+      mix(base, dark ? shade(seed, 0.9) : tint(seed, 0.9), amount);
+    const secondary = dark ? tint(primary, 0.3) : mix(primary, "#000000", 0.1);
+    const tertiary = dark ? tint(primary, 0.55) : mix(primary, "#FFFFFF", 0.25);
     return makePalette({
-      surface: dark ? "#040A06" : "#F2EFE2",
-      surfaceContainerLowest: dark ? "#020604" : "#FFFDF4",
-      surfaceContainerLow: dark ? "#08120B" : "#F8F5EA",
-      surfaceContainer: dark ? "#0A170E" : "#EDE9DA",
-      surfaceContainerHigh: dark ? "#0E1F13" : "#E2DDCB",
-      surfaceContainerHighest: dark ? "#14301C" : "#FFFDF4",
-      onSurface: dark ? "#C4FFD2" : "#14301F",
-      onSurfaceVariant: dark ? "#74C98C" : "#3F5C4A",
-      outline: dark ? "#3C8C5A" : "#2C4A36",
-      outlineVariant: dark ? "#1B4228" : "#B9C7B4",
+      surface: screen(dark ? "#040A06" : "#F2EFE2", dark ? 0.16 : 0.18),
+      surfaceContainerLowest: screen(dark ? "#020604" : "#FFFDF4", dark ? 0.1 : 0.06),
+      surfaceContainerLow: screen(dark ? "#08120B" : "#F8F5EA", dark ? 0.16 : 0.16),
+      surfaceContainer: screen(dark ? "#0A170E" : "#EDE9DA", dark ? 0.18 : 0.18),
+      surfaceContainerHigh: screen(dark ? "#0E1F13" : "#E2DDCB", dark ? 0.2 : 0.2),
+      surfaceContainerHighest: screen(dark ? "#14301C" : "#FFFDF4", dark ? 0.22 : 0.1),
+      onSurface: dark ? tint(seed, 0.78) : shade(seed, 0.7),
+      onSurfaceVariant: dark ? tint(seed, 0.55) : shade(seed, 0.5),
+      outline: dark ? mix(primary, "#000000", 0.35) : shade(primary, 0.08),
+      outlineVariant: dark ? mix(primary, "#000000", 0.65) : tint(primary, 0.5),
       primary,
       primaryContainer,
       onPrimaryContainer: ink(primaryContainer),
-      secondary: dark ? "#FFD479" : "#8A6A1F",
-      secondaryContainer: dark ? "#3A2F12" : "#EFE3BC",
-      onSecondaryContainer: dark ? "#FFE6A3" : "#3A2F12",
-      tertiary: dark ? "#7FE8E0" : "#1F6F6A",
-      tertiaryContainer: dark ? "#123A3A" : "#D8E4E0",
-      onTertiaryContainer: dark ? "#B9FFF4" : "#123A3A",
+      secondary,
+      secondaryContainer: dark ? mix(secondary, "#000000", 0.62) : tint(secondary, 0.82),
+      tertiary,
+      tertiaryContainer: dark ? mix(tertiary, "#000000", 0.62) : tint(tertiary, 0.82),
     });
   },
   card: (p) => ({ fill: "url(#crtPaper)", rx: 0, stroke: p.outline, strokeWidth: 1 }),
