@@ -159,7 +159,7 @@ export function hero(ctx: Ctx, avatar: string | null) {
     b.push(g);
     cx2 += w + 8;
   });
-  return svg(W, h, b.join(""), `${c.hero.greeting} ${name}`, c.motion, { extra, th, dark, p, backdrop: true });
+  return svg(W, h, b.join(""), `${c.hero.greeting} ${name}`, c.motion, { extra, th, dark, p, backdrop: true, bleed: true });
 }
 
 function typing(lines: string[], x: number, p: Palette, scale = 1, mono = false, y0 = 194): [string, string] {
@@ -231,7 +231,7 @@ export function about(ctx: Ctx) {
     b.push("</g>");
     y += cardH + gap;
   });
-  return svg(W, h, b.join(""), c.about.title, c.motion, { th, dark, p, backdrop: true });
+  return svg(W, h, b.join(""), c.about.title, c.motion, { th, dark, p, backdrop: true, bleed: true });
 }
 
 // Stack
@@ -265,7 +265,7 @@ export function stack(ctx: Ctx) {
   const b = [surface(th.row(p, dark), 0, 0, W, h)];
   b.push(sectionTitle(28, 26, c.stack.title, "code", ctx));
   b.push(...groups);
-  return svg(W, h, b.join(""), c.stack.title, c.motion, { th, dark, p, backdrop: true });
+  return svg(W, h, b.join(""), c.stack.title, c.motion, { th, dark, p, backdrop: true, bleed: true });
 }
 
 // Projects
@@ -355,7 +355,7 @@ export function card(ctx: Ctx, repo: Repo, index: number) {
     icon(i, "star", starX, ch - 44, 19, p.primary) + txt(cw - 24, ch - 29, starLabel, 14, p.onSurfaceVariant, { weight: 600, anchor: "end" }),
     d0 + 0.4,
   ));
-  return svg(w, h, b.join(""), v.title, c.motion, { th, dark, p, backdrop: pad === 0 });
+  return svg(w, h, b.join(""), v.title, c.motion, { th, dark, p, backdrop: pad === 0, bleed: true });
 }
 
 // Stats
@@ -482,7 +482,7 @@ export function stats(ctx: Ctx) {
       b.push(pop(dot + txt(lx + 15, ly2, label, 14, p.onSurfaceVariant, { weight: 500 }), 0.6 + n * 0.06, "fade"));
     });
   }
-  return svg(W, h, b.join(""), s.title, c.motion, { th, dark, p, backdrop: true });
+  return svg(W, h, b.join(""), s.title, c.motion, { th, dark, p, backdrop: true, bleed: true });
 }
 
 // Streak
@@ -520,7 +520,7 @@ export function streak(ctx: Ctx) {
     b.push(txt(tx + 100, ty + 80, fit(label, 15, tw - 120, 500, ms(th, 500), th.mono), 15, n ? p.onSurfaceVariant : p.onPrimaryContainer, { weight: 500 }));
     b.push("</g>");
   });
-  return svg(W, h, b.join(""), s.title, c.motion, { th, dark, p, backdrop: true });
+  return svg(W, h, b.join(""), s.title, c.motion, { th, dark, p, backdrop: true, bleed: true });
 }
 
 // Socials
@@ -634,7 +634,10 @@ function row(ctx: Ctx, prefix: string, pieces: Piece[], card: boolean) {
   }
   const h = Math.max(...pieces.map((x) => x.h)) + PAD * 2;
   const cap = (W - pieces.reduce((a, x) => a + x.w + GAP, 0)) / 2;
-  const spec = th.row(p, dark);
+  const base = th.row(p, dark);
+  // Split row images sit edge to edge, so a filtered outer shadow would be cut at
+  // every piece boundary. The row keeps its rim and gradient, the pieces stay flat.
+  const spec = base.filter ? { ...base, filter: undefined } : base;
   // Every piece paints the same full-width row surface at its own offset, so the
   // outline, fill, radius and shadow stay continuous across the separate images.
   // The theme backdrop is sliced the same way; otherwise a glass row would lose its

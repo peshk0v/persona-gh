@@ -85,6 +85,9 @@ export interface Theme {
   /** Transparent margin around project cards reserved for a hard offset shadow.
    *  The card body keeps its 412x232 grid, so this only shifts its right/bottom edge. */
   cardPad?: number;
+  /** Transparent bleed added around full cards so soft outer shadows are not
+   *  clipped by the SVG viewBox. Content coordinates stay unchanged. */
+  bleed?: number;
   /** Disable shape antialiasing so 1-bit and pixel themes keep a hard grid. */
   pixel?: boolean;
   heading: { weight: number; spacing: number; uppercase?: boolean };

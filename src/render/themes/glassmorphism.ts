@@ -19,6 +19,7 @@ export const glassmorphism: Theme = {
   socialShape: "square",
   cardPad: 0,
   heroInset: 180,
+  bleed: 22,
   avatar: (p, dark) => ({
     halo: { fill: "url(#glassAura)" },
     frame: { fill: "url(#glassDisc)", stroke: "url(#glassRim)", strokeWidth: 1.5, filter: "url(#glassFloat)" },
@@ -57,7 +58,7 @@ export const glassmorphism: Theme = {
     rx: 32,
     stroke: dark ? alpha("#FFFFFF", 0.26) : alpha("#1E293B", 0.14),
     strokeWidth: 1,
-    filter: dark ? undefined : "url(#glassLift)",
+    filter: "url(#glassLift)",
     innerBorders: [{ inset: 1, stroke: "url(#glassRim)", width: 1 }],
   }),
   project: (_p, dark) => ({
@@ -65,7 +66,7 @@ export const glassmorphism: Theme = {
     rx: 28,
     stroke: dark ? alpha("#FFFFFF", 0.26) : alpha("#1E293B", 0.14),
     strokeWidth: 1,
-    filter: dark ? undefined : "url(#glassLift)",
+    filter: "url(#glassLift)",
     innerBorders: [{ inset: 1, stroke: "url(#glassRim)", width: 1 }],
   }),
   inner: (_p, dark) => ({
@@ -88,7 +89,7 @@ export const glassmorphism: Theme = {
     rx: 32,
     stroke: dark ? alpha("#FFFFFF", 0.2) : alpha("#1E293B", 0.14),
     strokeWidth: 1,
-    filter: dark ? undefined : "url(#glassLift)",
+    filter: "url(#glassLift)",
     innerBorders: [{ inset: 1, stroke: "url(#glassRim)", width: 1 }],
   }),
   rowFill: (_p, dark) => (dark ? alpha("#FFFFFF", 0.05) : alpha("#FFFFFF", 0.66)),
@@ -164,11 +165,11 @@ export const glassmorphism: Theme = {
       `</linearGradient>` +
       // Two shadows: a tight contact shadow and a wide ambient one. Both are filters,
       // so the cards stay pure vector and survive the README sanitizer.
-      `<filter id="glassLift" x="-15%" y="-30%" width="130%" height="170%">` +
-      `<feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="${dark ? "#000000" : "#0F172A"}" flood-opacity="${dark ? 0.5 : 0.16}"/>` +
-      `<feDropShadow dx="0" dy="9" stdDeviation="13" flood-color="${dark ? "#000000" : "#0F172A"}" flood-opacity="${dark ? 0.42 : 0.16}"/>` +
+      `<filter id="glassLift" x="-20%" y="-40%" width="140%" height="180%">` +
+      `<feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="${dark ? "#000000" : "#0F172A"}" flood-opacity="${dark ? 0.5 : 0.3}"/>` +
+      `<feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="${dark ? "#000000" : "#0F172A"}" flood-opacity="${dark ? 0.55 : 0.45}"/>` +
       `</filter>` +
-      `<filter id="glassFloat" x="-40%" y="-40%" width="180%" height="180%">` +
+      `<filter id="glassFloat" x="-100%" y="-100%" width="300%" height="300%">` +
       `<feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="${dark ? "#000000" : "#0F172A"}" flood-opacity="${dark ? 0.5 : 0.18}"/>` +
       `<feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="${dark ? "#000000" : "#0F172A"}" flood-opacity="${dark ? 0.36 : 0.14}"/>` +
       `</filter>`

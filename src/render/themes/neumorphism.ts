@@ -20,6 +20,7 @@ export const neumorphism: Theme = {
   avatarShape: "square",
   socialShape: "square",
   cardPad: 0,
+  bleed: 22,
   heroInset: 170,
   avatar: (p) => ({
     halo: { fill: p.primaryContainer, opacity: 0.8 },
@@ -57,8 +58,8 @@ export const neumorphism: Theme = {
       error: dark ? "#FFB4AB" : "#A0352B",
     });
   },
-  card: () => ({ fill: "url(#neuCard)", rx: 28, stroke: "url(#neuEdge)", strokeWidth: 1.5, innerBorders: [{ inset: 2, stroke: "url(#neuRim)", width: 1 }] }),
-  project: () => ({ fill: "url(#neuCard)", rx: 24, stroke: "url(#neuEdge)", strokeWidth: 1.5, innerBorders: [{ inset: 2, stroke: "url(#neuRim)", width: 1 }] }),
+  card: () => ({ fill: "url(#neuCard)", rx: 28, stroke: "url(#neuEdge)", strokeWidth: 1.5, filter: "url(#neuLift)", innerBorders: [{ inset: 2, stroke: "url(#neuRim)", width: 1 }] }),
+  project: () => ({ fill: "url(#neuCard)", rx: 24, stroke: "url(#neuEdge)", strokeWidth: 1.5, filter: "url(#neuLift)", innerBorders: [{ inset: 2, stroke: "url(#neuRim)", width: 1 }] }),
   inner: () => ({ fill: "url(#neuWell)", rx: 18, stroke: "url(#neuEdgeIn)", strokeWidth: 1 }),
   tile: (p, dark) => ({
     fill: dark ? "#242930" : "#E7EBF1",
@@ -68,7 +69,7 @@ export const neumorphism: Theme = {
     strokeWidth: 1,
   }),
   subtle: (p) => ({ fill: p.surfaceContainerHigh, rx: 16, stroke: "url(#neuEdge)", strokeWidth: 1 }),
-  row: () => ({ fill: "url(#neuPaper)", rx: 28, stroke: "url(#neuEdge)", strokeWidth: 1, innerBorders: [{ inset: 2, stroke: "url(#neuRim)", width: 1 }] }),
+  row: () => ({ fill: "url(#neuPaper)", rx: 28, stroke: "url(#neuEdge)", strokeWidth: 1, filter: "url(#neuLift)", innerBorders: [{ inset: 2, stroke: "url(#neuRim)", width: 1 }] }),
   rowFill: (p) => p.surfaceContainerLow,
   chip: (p, dark, variant) => {
     if (variant === "filled") return { fill: p.primary, fg: p.onPrimary, rx: 14 };
@@ -82,11 +83,15 @@ export const neumorphism: Theme = {
     const cardTop = dark ? "#282D35" : "#F1F4F9";
     const cardBottom = dark ? "#1A1E23" : "#DBE0E9";
     return (
-      `<filter id="neuRaised" x="-20%" y="-20%" width="140%" height="140%">` +
+      `<filter id="neuLift" x="-30%" y="-30%" width="160%" height="160%">` +
+      `<feDropShadow dx="-3" dy="-3" stdDeviation="4.5" flood-color="${light}" flood-opacity="${dark ? 0.55 : 0.82}"/>` +
+      `<feDropShadow dx="4" dy="4" stdDeviation="5.5" flood-color="${shade}" flood-opacity="${dark ? 0.6 : 0.32}"/>` +
+      `</filter>` +
+      `<filter id="neuRaised" x="-80%" y="-80%" width="260%" height="260%">` +
       `<feDropShadow dx="-5" dy="-5" stdDeviation="5.5" flood-color="${light}" flood-opacity="${dark ? 0.72 : 0.9}"/>` +
       `<feDropShadow dx="5" dy="6" stdDeviation="6" flood-color="${shade}" flood-opacity="${dark ? 0.66 : 0.42}"/>` +
       `</filter>` +
-      `<filter id="neuRaisedSm" x="-30%" y="-30%" width="160%" height="160%">` +
+      `<filter id="neuRaisedSm" x="-80%" y="-80%" width="260%" height="260%">` +
       `<feDropShadow dx="-2.5" dy="-2.5" stdDeviation="3" flood-color="${light}" flood-opacity="${dark ? 0.66 : 0.9}"/>` +
       `<feDropShadow dx="2.5" dy="3" stdDeviation="3.2" flood-color="${shade}" flood-opacity="${dark ? 0.6 : 0.38}"/>` +
       `</filter>` +

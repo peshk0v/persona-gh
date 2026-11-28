@@ -308,6 +308,8 @@ export interface SvgOptions {
    *  cards have room for it; small pieces must stay transparent or they show up as
    *  separate plates in a README. */
   backdrop?: boolean;
+  /** Expand the viewBox with a transparent margin so a card's outer shadow renders. */
+  bleed?: boolean;
 }
 
 /** SMIL is not affected by the CSS reduced-motion rule, so a disabled card has to
@@ -341,9 +343,14 @@ export function svg(w: number, h: number, body: string, title: string, motion = 
   const defs = th?.defs && opts.p ? th.defs(opts.p, !!opts.dark) : "";
   const backdrop = th?.backdrop && opts.p && opts.backdrop === true ? th.backdrop(opts.p, !!opts.dark, w, h) : "";
   const content = (defs ? `<defs>${defs}</defs>` : "") + backdrop + body;
+  // Full cards get transparent breathing room so a filtered drop shadow is not
+  // sliced off by the root viewBox. The card itself keeps its 840x... geometry.
+  const b = opts.bleed && th?.bleed ? th.bleed : 0;
+  const vw = w + b * 2;
+  const vh = h + b * 2;
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ` +
-    `width="${+w.toFixed(2)}" height="${+h.toFixed(2)}" viewBox="0 0 ${+w.toFixed(2)} ${+h.toFixed(2)}"` +
+    `width="${+vw.toFixed(2)}" height="${+vh.toFixed(2)}" viewBox="${-b} ${-b} ${+vw.toFixed(2)} ${+vh.toFixed(2)}"` +
     `${th?.pixel ? ' shape-rendering="crispEdges"' : ""} role="img" aria-label="${esc(title)}">` +
     `<title>${esc(title)}</title><style>${css}</style>${motion ? content : stripSmil(content)}</svg>`
   );
