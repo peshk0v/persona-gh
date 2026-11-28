@@ -58,7 +58,7 @@ Every theme has its own light and dark tokens, and the accent color still comes 
 
 1. Open the [generator](https://peshk0v.github.io/persona-gh/) and enter a GitHub username.
 2. Choose a theme, arrange the blocks, edit the texts and colors.
-3. Press **Download** and pick **Install to GitHub** or **Download archive**.
+3. Press **Download** and pick **Download archive**.
 
 Everything is rendered as sanitizer-safe SVG: `<defs>`, gradients, filters and patterns only, no scripts and no external references.
 
@@ -66,9 +66,9 @@ Entering a username that already has a `profile.json` (from this fork or the ori
 
 ## Updating the profile
 
-After the first install only `profile.json` has to change: the workflow renders all images and the README from it. **Download → Already installed?** gives you **Copy profile.json**, **Download profile.json** and **Edit on GitHub**, so a later change is one small file in the GitHub web editor. **Install to GitHub** does the same: when the repository already has `profile.json`, it commits only that file and the workflow.
+After the first install only `profile.json` has to change: the workflow renders all images and the README from it. **Download → Already installed?** gives you **Copy profile.json**, **Download profile.json** and **Edit on GitHub**, so a later change is one small file in the GitHub web editor. Commit that file and the workflow refreshes every image on its next run.
 
-Pinned repositories and exact stats appear after the first workflow run; after that the profile refreshes hourly and commits only when something changed. With the default token the language chart counts public repositories only; add a personal access token as the `PROFILE_TOKEN` secret to include private ones.
+Pinned repositories and exact stats appear after the first workflow run; after that the workflow runs once a day, so new theme styles from `main` reach every profile within 24 hours. Start **Actions → persona-gh → Run workflow** to refresh immediately. With the default token the language chart counts public repositories only; add a personal access token as the `PROFILE_TOKEN` secret to include private ones.
 
 ## Development
 
@@ -82,7 +82,7 @@ npm run build   # site into dist + Action renderer
 
 The site is built for GitHub Pages at `/persona-gh/`. The bundled `Pages` workflow publishes `dist`; set **Settings → Pages → Source** to **GitHub Actions**. Run `npm run renderer` after touching renderer code and commit `action/render.mjs`.
 
-**Install to GitHub** uses the two device-flow functions in [`proxy/`](proxy). GitHub does not send CORS headers on its OAuth endpoints, so the browser needs that small proxy: deploy the folder as a Vercel project and point `AUTH` in `src/app/install.ts` at it. Without it, use the archive or the `profile.json` update path.
+The site is fully static: GitHub Pages serves it and the Actions workflow renders the profile, so no server or OAuth proxy is involved. Installation happens through the downloaded archive, and later edits through `profile.json`.
 
 ## Credits
 

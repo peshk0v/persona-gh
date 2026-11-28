@@ -30,19 +30,21 @@ export const terminal: Theme = {
   palette: (seed, _scheme, dark) => {
     const primary = dark ? tint(seed, 0.22) : shade(seed, 0.26);
     const primaryContainer = dark ? mix(primary, "#000000", 0.72) : tint(primary, 0.84);
+    const NIGHT = "#0B0D0C";
     const screen = (base: string, amount: number) =>
-      mix(base, dark ? shade(seed, 0.9) : tint(seed, 0.9), amount);
+      dark ? mix(base, NIGHT, amount) : mix(base, tint(seed, 0.9), amount);
     const secondary = dark ? tint(primary, 0.3) : mix(primary, "#000000", 0.1);
     const tertiary = dark ? tint(primary, 0.55) : mix(primary, "#FFFFFF", 0.25);
+    const onNight = mix("#E8EDE9", seed, 0.12);
     return makePalette({
-      surface: screen(dark ? "#040A06" : "#F2EFE2", dark ? 0.16 : 0.18),
-      surfaceContainerLowest: screen(dark ? "#020604" : "#FFFDF4", dark ? 0.1 : 0.06),
-      surfaceContainerLow: screen(dark ? "#08120B" : "#F8F5EA", dark ? 0.16 : 0.16),
-      surfaceContainer: screen(dark ? "#0A170E" : "#EDE9DA", dark ? 0.18 : 0.18),
-      surfaceContainerHigh: screen(dark ? "#0E1F13" : "#E2DDCB", dark ? 0.2 : 0.2),
-      surfaceContainerHighest: screen(dark ? "#14301C" : "#FFFDF4", dark ? 0.22 : 0.1),
-      onSurface: dark ? tint(seed, 0.78) : shade(seed, 0.7),
-      onSurfaceVariant: dark ? tint(seed, 0.55) : shade(seed, 0.5),
+      surface: screen("#0B0D0C", 0),
+      surfaceContainerLowest: screen("#070908", 0),
+      surfaceContainerLow: screen("#0D100F", 0),
+      surfaceContainer: screen("#101413", 0),
+      surfaceContainerHigh: screen("#141918", 0),
+      surfaceContainerHighest: screen("#18201E", 0),
+      onSurface: dark ? onNight : shade(seed, 0.7),
+      onSurfaceVariant: dark ? mix("#AEB6B1", seed, 0.1) : shade(seed, 0.5),
       outline: dark ? mix(primary, "#000000", 0.35) : shade(primary, 0.08),
       outlineVariant: dark ? mix(primary, "#000000", 0.65) : tint(primary, 0.5),
       primary,

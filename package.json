@@ -17,6 +17,7 @@
     "assets": "node scripts/assets.mjs",
     "renderer": "node scripts/renderer.mjs",
     "dev": "npm run assets && vite",
+    "typecheck": "tsc",
     "build": "npm run assets && npm run renderer && tsc && vite build"
   },
   "dependencies": {

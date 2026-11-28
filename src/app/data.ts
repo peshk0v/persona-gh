@@ -246,7 +246,7 @@ const WORKFLOW = `name: persona-gh
 
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "17 3 * * *"
   workflow_dispatch:
   push:
     paths:
