@@ -120,4 +120,27 @@ export const windows95: Theme = {
     );
   },
   backdrop: (p, _dark, w, h) => `<rect x="0" y="0" width="${w}" height="${h}" fill="${p.surface}"/>`,
+  divider: (p, dark, w, h) => {
+    // A title-bar strip: raised channel, sunken groove, one accent title bar in the middle.
+    const face = p.surfaceContainerLow;
+    const light = dark ? "#6E6E6E" : "#FFFFFF";
+    const mid = dark ? "#3A3A3A" : "#DFDFDF";
+    const darkEdge = dark ? "#101010" : "#808080";
+    return (
+      `<rect x="0" y="7" width="${w}" height="14" fill="${face}"/>` +
+      `<rect x="0" y="7" width="${w}" height="1" fill="${light}"/>` +
+      `<rect x="0" y="8" width="${w}" height="1" fill="${mid}"/>` +
+      `<rect x="0" y="20" width="${w}" height="1" fill="${darkEdge}"/>` +
+      `<rect x="0" y="21" width="${w}" height="1" fill="#000000"/>` +
+      `<rect x="${w / 2 - 140}" y="${h / 2 - 8}" width="280" height="16" fill="url(#winTitle)"/>` +
+      `<rect x="${w / 2 - 140}" y="${h / 2 + 4}" width="280" height="3" fill="${darkEdge}"/>` +
+      `<rect x="${w / 2 - 140}" y="${h / 2 - 8}" width="14" height="12" fill="${face}" stroke="#000000"/>` +
+      `<rect x="${w / 2 + 126}" y="${h / 2 - 7}" width="12" height="10" fill="${face}" stroke="#000000"/>` +
+      `<rect x="${w / 2 - 8}" y="${h / 2 - 6}" width="1" height="8" fill="#000000"/>` +
+      `<rect x="${w / 2 + 8}" y="${h / 2 - 6}" width="1" height="8" fill="#000000"/>` +
+      `<rect x="${w / 2 - 7}" y="${h / 2 - 1}" width="15" height="1" fill="#000000"/>` +
+      `<rect x="${w / 2 - 8}" y="${h / 2 - 6}" width="16" height="1" fill="#000000"/>` +
+      `<rect x="${w / 2 + 130}" y="${h / 2 - 4}" width="4" height="4" fill="#000000"/>`
+    );
+  },
 };

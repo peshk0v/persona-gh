@@ -57,15 +57,15 @@ function ms(th: Theme, weight = 400) {
 }
 
 function sectionTitle(x: number, y: number, label: string, ic: string, { p, i, th }: Ctx, delay = 0) {
-  const tile = `<path class="pop" style="animation-delay:${delay.toFixed(2)}s" d="${framePath(th.iconShape ?? "cookie", x + 20, y + 20, 20, th.radius.icon)}" fill="${p.primaryContainer}"/>`;
+  const tile = `<path class="pop" style="animation-delay:${delay.toFixed(2)}s" d="${framePath(th.iconShape ?? "cookie", x + 20, y + 20, 18, th.radius.icon)}" fill="${p.primaryContainer}"/>`;
   const glyph = pop(icon(i, ic, x + 9, y + 9, 22, p.onPrimaryContainer), delay + 0.05);
-  const size = th.heading.uppercase ? 21 : 24;
+  const size = th.heading.uppercase ? 19 : 22;
   const labelText = th.heading.uppercase ? label.toUpperCase() : label;
   const spacing = th.heading.spacing || 0;
   const spacingAttr = spacing ? ` letter-spacing="${spacing}"` : "";
   // letter-spacing is not part of the glyph table, so subtract it from the fit budget
   const budget = W - x - 82 - labelText.length * spacing;
-  return tile + glyph + txt(x + 54, y + 28, fit(labelText, size, budget, th.heading.weight, ms(th, th.heading.weight), th.mono), size, p.onSurface, { weight: th.heading.weight, cls: "up", delay, extra: spacingAttr });
+  return tile + glyph + txt(x + 52, y + 27, fit(labelText, size, budget, th.heading.weight, ms(th, th.heading.weight), th.mono), size, p.onSurface, { weight: th.heading.weight, cls: "up", delay, extra: spacingAttr });
 }
 
 // Hero
@@ -88,7 +88,7 @@ export function hero(ctx: Ctx, avatar: string | null) {
         (av.halo.opacity !== undefined ? ` opacity="${av.halo.opacity}"` : "") +
         (av.halo.stroke ? ` stroke="${av.halo.stroke}" stroke-width="${av.halo.strokeWidth ?? 1}"` : "")
       : ` fill="${p.primary}" opacity=".9"`;
-    b.push(`<path${av && av.spin === false ? "" : ' class="spin"'} d="${halo}"${attrs}/>`);
+    b.push(`<path d="${halo}"${attrs}/>`);
   }
   b.push(`<clipPath id="ava"><path d="${framePath(frame, cx, cy, 98, th.radius.avatar)}"/></clipPath>`);
   const fs = av?.frame;
@@ -106,10 +106,12 @@ export function hero(ctx: Ctx, avatar: string | null) {
   }
   const x = 294;
   const name = c.hero.name || c.login;
-  const room = W - x - 24;
+  // Themes whose hero art occupies the right edge declare the column it needs left clear.
+  const col = Math.max(0, W - x - 24 - (th.heroInset ?? 0));
+  const room = col;
   const scale = th.textScale ?? 1;
   const size = Math.min(68, room / Math.max(1, textWidth(name, 1, 700, ms(th, 700), th.mono)));
-  const lines = wrap(c.hero.subtitle, 19, 430, 400, 2, scale, th.mono);
+  const lines = wrap(c.hero.subtitle, 19, Math.min(430, col), 400, 2, scale, th.mono);
   // Stack the text column, then center it on the avatar so every theme keeps the same balance
   // and the chips never hang below the avatar.
   const subLH = 26;
@@ -127,7 +129,7 @@ export function hero(ctx: Ctx, avatar: string | null) {
   const nameBase = nameTop + size * 0.78;
   const subBase = nameTop + nameH + gapSub + 19;
   const chipsTop = nameTop + nameH + (lines.length ? gapSub + lines.length * subLH : 0) + gapChips;
-  b.push(txt(x, top + 18, fit(c.hero.greeting, 22, W - x - 24, 500, ms(th, 500), th.mono), 22, p.onSurfaceVariant, { weight: 500, cls: "up", delay: 0.1 }));
+  b.push(txt(x, top + 18, fit(c.hero.greeting, 22, col, 500, ms(th, 500), th.mono), 22, p.onSurfaceVariant, { weight: 500, cls: "up", delay: 0.1 }));
   b.push(
     th.embedFont
       ? pop(txt(x - 3, nameBase, name, size, p.onSurface, { cls: "wght" }), 0.2, "up")
@@ -306,7 +308,7 @@ export function card(ctx: Ctx, repo: Repo, index: number) {
   const v = projectView(c, repo, index);
   const b: string[] = [];
   b.push(surface(th.project(p, dark), 0, 0, cw, ch));
-  b.push(pop(`<path class="spin" d="${framePath(th.iconShape ?? v.shape, 52, 52, 30, th.radius.tile)}" fill="${p.primaryContainer}"/>`, d0));
+  b.push(pop(`<path d="${framePath(th.iconShape ?? v.shape, 52, 52, 30, th.radius.tile)}" fill="${p.primaryContainer}"/>`, d0));
   b.push(pop(icon(i, v.icon, 39, 39, 26, p.onPrimaryContainer), d0 + 0.08));
   if (th.badge === "circle") b.push(`<circle cx="${cw - 40}" cy="40" r="18" fill="${p.surfaceContainerHighest}"/>`);
   else b.push(`<path d="${framePath("square", cw - 40, 40, 18, th.radius.cell)}" fill="${p.surfaceContainerHighest}"/>`);
@@ -463,7 +465,7 @@ export function streak(ctx: Ctx) {
     const tile = th.tile(p, dark);
     b.push(`<g class="up" style="animation-delay:${(0.1 + n * 0.1).toFixed(2)}s">`);
     b.push(surface({ ...tile, fill: n ? p.surfaceContainerHigh : p.primaryContainer, rx: th.radius.streak }, tx, ty, tw, 100));
-    b.push(pop(`<path class="${n ? "spin-r" : "spin"}" d="${framePath(th.iconShape ?? sh, tx + 52, ty + 50, 30, th.radius.tile)}" fill="${n ? p.secondaryContainer : p.primary}"/>`, 0.2 + n * 0.1));
+    b.push(pop(`<path d="${framePath(th.iconShape ?? sh, tx + 52, ty + 50, 30, th.radius.tile)}" fill="${n ? p.secondaryContainer : p.primary}"/>`, 0.2 + n * 0.1));
     b.push(icon(i, ic, tx + 38, ty + 36, 28, n ? p.onSecondaryContainer : p.onPrimary));
     const num = String(value);
     const fg = n ? p.onSurface : p.onPrimaryContainer;
@@ -620,13 +622,18 @@ export function buttons(ctx: Ctx) {
 
 export function wave({ c, p, th, dark }: Ctx) {
   const h = 28;
-  const amp = 5;
-  const length = 48;
-  const pts: string[] = [];
-  for (let x = 0; x <= W + length * 2; x += 4) pts.push(`${x} ${(h / 2 + amp * Math.sin((2 * Math.PI * x) / length)).toFixed(1)}`);
-  const body =
-    `<clipPath id="w"><rect x="0" y="0" width="${W}" height="${h}"/></clipPath><g clip-path="url(#w)">` +
-    `<path class="wave" d="M${pts.join(" L")}" fill="none" stroke="${p.primary}" stroke-width="5" stroke-linecap="round"/></g>`;
+  const body = th.divider
+    ? `<clipPath id="w"><rect x="0" y="0" width="${W}" height="${h}"/></clipPath>` + th.divider(p, dark, W, h)
+    : (() => {
+        const amp = 5;
+        const length = 48;
+        const pts: string[] = [];
+        for (let x = 0; x <= W + length * 2; x += 4) pts.push(`${x} ${(h / 2 + amp * Math.sin((2 * Math.PI * x) / length)).toFixed(1)}`);
+        return (
+          `<clipPath id="w"><rect x="0" y="0" width="${W}" height="${h}"/></clipPath><g clip-path="url(#w)">` +
+          `<path class="wave" d="M${pts.join(" L")}" fill="none" stroke="${p.primary}" stroke-width="5" stroke-linecap="round"/></g>`
+        );
+      })();
   return svg(W, h, body, "divider", c.motion, { th, dark, p });
 }
 

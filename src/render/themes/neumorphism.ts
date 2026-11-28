@@ -77,4 +77,12 @@ export const neumorphism: Theme = {
       `</filter>`
     );
   },
+  divider: (p, dark, w, h) => {
+    const deep = dark ? "#000000" : "#8A93A5";
+    return (
+      `<rect x="0" y="${h / 2 - 3}" width="${w}" height="6" rx="3" fill="${p.surface}" filter="url(#neuInset)" opacity=".9"/>` +
+      `<rect x="${w / 2 - 48}" y="${h / 2 - 2}" width="96" height="4" rx="2" fill="${p.primary}" opacity="${dark ? 0.8 : 0.7}"/>` +
+      `<rect x="0" y="${h / 2 + 3}" width="${w}" height="1" fill="${deep}" opacity=".25"/>`
+    );
+  },
 };

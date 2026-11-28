@@ -8,8 +8,8 @@ export const glassmorphism: Theme = {
   embedFont: false,
   heading: { weight: 600, spacing: 0 },
   radius: {
-    card: 28, project: 24, inner: 20, tile: 20, streak: 22, cell: 12,
-    chip: 16, social: 24, button: 24, row: 28, bar: 8, icon: 16, avatar: 30,
+    card: 32, project: 28, inner: 22, tile: 22, streak: 26, cell: 14,
+    chip: 14, social: 28, button: 18, row: 32, bar: 8, icon: 18, avatar: 30,
   },
   line: { hairline: 1.5, strong: 2, cell: 1.5 },
   badge: "circle",
@@ -51,37 +51,43 @@ export const glassmorphism: Theme = {
     });
   },
   card: (_p, dark) => ({
-    fill: "url(#glassCard)",
-    rx: 28,
-    stroke: alpha("#FFFFFF", dark ? 0.2 : 0.55),
-    strokeWidth: 1.5,
+    fill: dark ? alpha("#FFFFFF", 0.07) : alpha("#FFFFFF", 0.56),
+    rx: 32,
+    stroke: "url(#glassRim)",
+    strokeWidth: 1,
+    filter: dark ? undefined : "url(#glassLift)",
+    innerBorders: [{ inset: 1, stroke: "url(#glassRim)", width: 1 }],
   }),
   project: (_p, dark) => ({
-    fill: "url(#glassCard)",
-    rx: 24,
-    stroke: alpha("#FFFFFF", dark ? 0.2 : 0.55),
-    strokeWidth: 1.5,
+    fill: dark ? alpha("#FFFFFF", 0.08) : alpha("#FFFFFF", 0.64),
+    rx: 28,
+    stroke: "url(#glassRim)",
+    strokeWidth: 1,
+    filter: dark ? undefined : "url(#glassLift)",
+    innerBorders: [{ inset: 1, stroke: "url(#glassRim)", width: 1 }],
   }),
   inner: (_p, dark) => ({
-    fill: alpha("#FFFFFF", dark ? 0.07 : 0.32),
-    rx: 20,
-    stroke: alpha("#FFFFFF", dark ? 0.12 : 0.42),
+    fill: dark ? alpha("#FFFFFF", 0.06) : alpha("#FFFFFF", 0.4),
+    rx: 22,
+    stroke: "url(#glassRimIn)",
     strokeWidth: 1,
   }),
   tile: (_p, dark) => ({
-    fill: alpha("#FFFFFF", dark ? 0.09 : 0.38),
-    rx: 20,
-    stroke: alpha("#FFFFFF", dark ? 0.14 : 0.46),
+    fill: dark ? alpha("#FFFFFF", 0.08) : alpha("#FFFFFF", 0.46),
+    rx: 22,
+    stroke: "url(#glassRimIn)",
     strokeWidth: 1,
   }),
-  subtle: (_p, dark) => ({ fill: alpha("#FFFFFF", dark ? 0.12 : 0.5), rx: 16 }),
+  subtle: (_p, dark) => ({ fill: dark ? alpha("#FFFFFF", 0.1) : alpha("#FFFFFF", 0.6), rx: 16 }),
   row: (_p, dark) => ({
-    fill: alpha("#FFFFFF", dark ? 0.05 : 0.3),
-    rx: 28,
-    stroke: alpha("#FFFFFF", dark ? 0.14 : 0.46),
-    strokeWidth: 1.5,
+    fill: dark ? alpha("#FFFFFF", 0.05) : alpha("#FFFFFF", 0.42),
+    rx: 32,
+    stroke: "url(#glassRim)",
+    strokeWidth: 1,
+    filter: dark ? undefined : "url(#glassLift)",
+    innerBorders: [{ inset: 1, stroke: "url(#glassRim)", width: 1 }],
   }),
-  rowFill: (_p, dark) => alpha("#FFFFFF", dark ? 0.05 : 0.3),
+  rowFill: (_p, dark) => (dark ? alpha("#FFFFFF", 0.05) : alpha("#FFFFFF", 0.42)),
   chip: (p, dark, variant) => {
     const frost = dark ? alpha(mix(p.primary, "#0F172A", 0.55), 0.55) : alpha(mix(p.primary, "#FFFFFF", 0.68), 0.92);
     const frostFg = dark ? "#F8FAFC" : mix(p.primary, "#0F172A", 0.74);
@@ -90,31 +96,44 @@ export const glassmorphism: Theme = {
     if (variant === "tertiary") return { fill: p.tertiaryContainer, fg: p.onTertiaryContainer, rx: 16, stroke: alpha("#FFFFFF", dark ? 0.16 : 0.5), strokeWidth: 1 };
     return { fill: frost, fg: frostFg, rx: 16, stroke: alpha("#FFFFFF", dark ? 0.2 : 0.62), strokeWidth: 1 };
   },
+  // Glass keeps its own material instead of a coloured gradient: the tint of the world
+  // lives in one soft disc and a single hairline pane. No hue ramps, no blurred glows.
   defs: (p, dark) =>
-    `<filter id="glassBlur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="18"/></filter>` +
-    `<linearGradient id="glassWash" x1="0" y1="0" x2="1" y2="1">` +
-    `<stop offset="0" stop-color="${mix(p.primary, dark ? "#0B1020" : "#FFFFFF", dark ? 0.52 : 0.72)}"/>` +
-    `<stop offset=".52" stop-color="${mix(p.secondary, dark ? "#0B1020" : "#FFFFFF", dark ? 0.6 : 0.82)}"/>` +
-    `<stop offset="1" stop-color="${mix(p.tertiary, dark ? "#0B1020" : "#FFFFFF", dark ? 0.56 : 0.79)}"/>` +
-    `</linearGradient>` +
-    `<linearGradient id="glassCard" x1="0" y1="0" x2="1" y2="1">` +
-    `<stop offset="0" stop-color="${dark ? "#FFFFFF" : "#F2F7FF"}" stop-opacity="${dark ? 0.16 : 0.74}"/>` +
-    `<stop offset=".55" stop-color="${dark ? "#FFFFFF" : "#E8F0FF"}" stop-opacity="${dark ? 0.08 : 0.5}"/>` +
-    `<stop offset="1" stop-color="${dark ? "#FFFFFF" : "#DDE8FF"}" stop-opacity="${dark ? 0.03 : 0.32}"/>` +
-    `</linearGradient>` +
-    `<radialGradient id="glassGlow" cx=".16" cy=".05" r=".95">` +
-    `<stop offset="0" stop-color="${p.primary}" stop-opacity="${dark ? 0.42 : 0.3}"/>` +
-    `<stop offset="1" stop-color="${p.primary}" stop-opacity="0"/>` +
+    `<radialGradient id="glassTint" cx=".82" cy=".12" r=".8">` +
+    `<stop offset="0" stop-color="${mix(p.primary, dark ? "#0B1020" : "#FFFFFF", dark ? 0.5 : 0.74)}" stop-opacity="${dark ? 0.5 : 0.7}"/>` +
+    `<stop offset="1" stop-color="${mix(p.primary, dark ? "#0B1020" : "#FFFFFF", dark ? 0.5 : 0.74)}" stop-opacity="0"/>` +
     `</radialGradient>` +
-    `<radialGradient id="glassGlowB" cx=".86" cy=".95" r=".9">` +
-    `<stop offset="0" stop-color="${p.secondary}" stop-opacity="${dark ? 0.34 : 0.24}"/>` +
-    `<stop offset="1" stop-color="${p.secondary}" stop-opacity="0"/>` +
-    `</radialGradient>`,
-  hero: () =>
-    `<circle cx="770" cy="38" r="142" fill="url(#glassGlow)" filter="url(#glassBlur)"/>` +
-    `<circle cx="812" cy="254" r="86" fill="url(#glassGlowB)" filter="url(#glassBlur)"/>`,
-  backdrop: (_p, _dark, w, h) =>
-    `<rect x="0" y="0" width="${w}" height="${h}" rx="28" fill="url(#glassWash)"/>` +
-    `<rect x="0" y="0" width="${w}" height="${h}" rx="28" fill="url(#glassGlow)" opacity=".7"/>` +
-    `<rect x="0" y="0" width="${w}" height="${h}" rx="28" fill="url(#glassGlowB)" opacity=".45"/>`,
+    `<linearGradient id="glassPane" x1="0" y1="0" x2="0" y2="1">` +
+    `<stop offset="0" stop-color="${dark ? "#FFFFFF" : "#FFFFFF"}" stop-opacity="${dark ? 0.14 : 0.5}"/>` +
+    `<stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>` +
+    `</linearGradient>` +
+    // macOS 26 Liquid Glass: a thin specular rim drawn inside the shape, brighter at the
+    // top-left and fading out toward the bottom-right, plus a soft outer drop shadow.
+    ["glassRim", "glassRimIn"]
+      .map((id, i) => {
+        const inset = i === 0 ? 1 : 1.5;
+        return `<linearGradient id="${id}" x1=".12" y1="0" x2=".88" y2="1">` +
+          `<stop offset="0" stop-color="#FFFFFF" stop-opacity="${dark ? 0.62 : 0.95}"/>` +
+          `<stop offset=".42" stop-color="#FFFFFF" stop-opacity="${dark ? 0.26 : 0.5}"/>` +
+          `<stop offset="1" stop-color="${dark ? "#FFFFFF" : "#0F172A"}" stop-opacity="${(dark ? 0.34 : 0.2) / inset}"/>` +
+          `</linearGradient>`;
+      })
+      .join("") +
+    `<filter id="glassLift" x="-8%" y="-8%" width="116%" height="120%">` +
+    `<feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="${dark ? "#000000" : "#0F172A"}" flood-opacity="${dark ? 0.4 : 0.14}"/>` +
+    `</filter>`,
+  hero: (p, dark) =>
+    `<circle cx="784" cy="58" r="150" fill="url(#glassTint)"/>` +
+    `<rect x="640" y="0" width="1" height="300" fill="${alpha(dark ? "#FFFFFF" : "#0F172A", dark ? 0.14 : 0.08)}"/>` +
+    `<circle cx="150" cy="150" r="126" fill="none" stroke="${alpha(dark ? "#FFFFFF" : "#0F172A", dark ? 0.22 : 0.12)}" stroke-width="1"/>`,
+  backdrop: (_p, _dark, w, h) => `<rect x="0" y="0" width="${w}" height="${h}" rx="28" fill="url(#glassPane)" opacity=".5"/>`,
+  divider: (p, _dark, w, h) => {
+    // macOS: a soft light bar with a bright specular top edge, drawn in three bands.
+    const y = h / 2;
+    return (
+      `<rect x="0" y="${y - 2}" width="${w}" height="4" rx="2" fill="${p.outlineVariant}"/>` +
+      `<rect x="0" y="${y - 2}" width="${w}" height="1" rx="0.5" fill="${alpha("#FFFFFF", 0.7)}"/>` +
+      `<rect x="${w / 2 - 60}" y="${y - 2}" width="120" height="4" rx="2" fill="${p.primary}" opacity=".9"/>`
+    );
+  },
 };

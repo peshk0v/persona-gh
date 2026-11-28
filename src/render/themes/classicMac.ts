@@ -89,4 +89,13 @@ export const classicMac: Theme = {
       `<rect x="825" y="5" width="8" height="8" fill="${p.onSurface}"/>`
     );
   },
+  divider: (p, _dark, w, h) => {
+    // Finder separator: a dotted rule with the small Apple-era handle in the middle.
+    const y = h / 2;
+    let out = `<rect x="0" y="${y - 1}" width="${w}" height="1" fill="${p.onSurface}" opacity=".25"/>`;
+    for (let x = 0; x < w; x += 6) out += `<rect x="${x}" y="${y}" width="2" height="2" fill="${p.onSurface}"/>`;
+    out += `<rect x="${w / 2 - 26}" y="${y - 8}" width="52" height="17" fill="${p.surface}" stroke="${p.onSurface}" stroke-width="1.5"/>`;
+    for (let i = 0; i < 4; i++) out += `<rect x="${w / 2 - 20 + i * 11}" y="${y - 4}" width="6" height="8" fill="${p.onSurface}" opacity="${i === 2 ? 1 : 0.35}"/>`;
+    return out;
+  },
 };

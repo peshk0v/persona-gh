@@ -103,7 +103,11 @@ export interface Theme {
   row: (p: Palette, dark: boolean) => SurfaceSpec;
   rowFill: (p: Palette, dark: boolean) => string;
   chip: (p: Palette, dark: boolean, variant: ChipVariant) => ChipSpec;
+  /** Keep the hero text column left of this many pixels so hero art never sits under text. */
+  heroInset?: number;
   defs?: (p: Palette, dark: boolean) => string;
   hero?: (p: Palette, dark: boolean, login?: string) => string;
   backdrop?: (p: Palette, dark: boolean, w: number, h: number) => string;
+  /** Theme-specific divider drawn instead of the default sine. */
+  divider?: (p: Palette, dark: boolean, w: number, h: number) => string;
 }

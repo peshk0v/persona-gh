@@ -57,4 +57,17 @@ export const bentoGrid: Theme = {
     `<rect x="746" y="30" width="46" height="52" rx="12" fill="${p.secondaryContainer}" stroke="${p.outlineVariant}" stroke-width="1.5"/>` +
     `<rect x="686" y="90" width="106" height="42" rx="12" fill="${p.tertiaryContainer}" stroke="${p.outlineVariant}" stroke-width="1.5"/>` +
     `<rect x="746" y="218" width="46" height="46" rx="12" fill="${p.primaryContainer}" stroke="${p.outlineVariant}" stroke-width="1.5"/>`,
+  divider: (p, _dark, w, h) => {
+    // A row of equal cells: the grid itself becomes the rule.
+    const cell = 28;
+    const gap = 6;
+    const n = Math.floor(w / (cell + gap));
+    let out = "";
+    for (let i = 0; i < n; i++) {
+      const x = i * (cell + gap) + (w - n * (cell + gap) + gap) / 2;
+      const on = i % 4 === 0;
+      out += `<rect x="${x.toFixed(1)}" y="${h / 2 - 3}" width="${cell}" height="6" rx="3" fill="${on ? p.primary : p.outlineVariant}"/>`;
+    }
+    return out;
+  },
 };

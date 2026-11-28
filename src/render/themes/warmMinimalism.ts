@@ -65,8 +65,21 @@ export const warmMinimalism: Theme = {
     if (variant === "tertiary") return { fill: p.tertiaryContainer, fg: p.onTertiaryContainer, rx: 8, stroke: p.outlineVariant, strokeWidth: 1 };
     return { fill: p.surfaceContainerLow, fg: p.onSurface, rx: 8, stroke: p.outlineVariant, strokeWidth: 1 };
   },
-  hero: (p) =>
-    `<circle cx="748" cy="52" r="118" fill="${p.primaryContainer}" opacity=".55"/>` +
-    `<circle cx="812" cy="250" r="74" fill="${p.secondaryContainer}" opacity=".45"/>` +
-    `<rect x="690" y="196" width="44" height="44" rx="14" fill="${p.tertiaryContainer}" opacity=".5"/>`,
+  hero: (p, dark) =>
+    // Warm world: one paper rule, one margin mark, one soft disc behind the avatar.
+    `<circle cx="150" cy="150" r="126" fill="none" stroke="${p.outline}" stroke-width="1" opacity="${dark ? 0.5 : 0.7}"/>` +
+    `<rect x="690" y="72" width="112" height="1" fill="${p.primary}" opacity="${dark ? 0.6 : 0.45}"/>` +
+    `<rect x="690" y="86" width="84" height="1" fill="${p.outline}" opacity="0.7"/>` +
+    `<rect x="690" y="100" width="96" height="1" fill="${p.outline}" opacity="0.5"/>` +
+    `<circle cx="800" cy="236" r="34" fill="${p.tertiaryContainer}" opacity="${dark ? 0.28 : 0.4}"/>`,
+  divider: (p, _dark, w, h) => {
+    // A hand-drawn double rule with a small em-dash mark, like a book ornament.
+    const y = h / 2;
+    return (
+      `<rect x="0" y="${y - 1.5}" width="${(w - 72) / 2}" height="1" fill="${p.outline}"/>` +
+      `<rect x="${(w + 72) / 2}" y="${y - 1.5}" width="${(w - 72) / 2}" height="1" fill="${p.outline}"/>` +
+      `<rect x="${w / 2 - 16}" y="${y - 1.5}" width="32" height="1" fill="${p.primary}"/>` +
+      `<circle cx="${w / 2}" cy="${y + 6}" r="2" fill="${p.primary}"/>`
+    );
+  },
 };

@@ -49,7 +49,12 @@ export const minimalism: Theme = {
     return { fill: p.surfaceContainer, fg: p.onSurface, rx: 4, stroke: p.outlineVariant, strokeWidth: 1 };
   },
   hero: (p) =>
-    `<rect x="700" y="38" width="104" height="2" fill="${p.primary}"/>` +
-    `<rect x="800" y="34" width="8" height="8" fill="${p.primary}"/>` +
-    `<rect x="700" y="58" width="56" height="2" fill="${p.outlineVariant}"/>`,
+    `<rect x="704" y="60" width="96" height="1" fill="${p.outline}"/>` +
+    `<rect x="704" y="72" width="56" height="1" fill="${p.outline}"/>` +
+    `<rect x="704" y="84" width="76" height="1" fill="${p.outline}"/>` +
+    `<rect x="704" y="96" width="40" height="1" fill="${p.outlineVariant}"/>` +
+    `<rect x="704" y="196" width="10" height="10" fill="${p.primary}"/>`,
+  divider: (p, _dark, w, h) =>
+    `<rect x="0" y="${h / 2 - 0.5}" width="${w}" height="1" fill="${p.outline}"/>` +
+    `<rect x="0" y="${h / 2 - 0.5}" width="120" height="1" fill="${p.primary}"/>`,
 };

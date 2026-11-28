@@ -30,23 +30,25 @@ export const terminal: Theme = {
   palette: (seed, _scheme, dark) => {
     const primary = dark ? tint(seed, 0.22) : shade(seed, 0.26);
     const primaryContainer = dark ? mix(primary, "#000000", 0.72) : tint(primary, 0.84);
-    const NIGHT = "#0B0D0C";
-    const screen = (base: string, amount: number) =>
-      dark ? mix(base, NIGHT, amount) : mix(base, tint(seed, 0.9), amount);
+    // Light mode is a warm paper terminal, dark mode a green-black CRT. The two screens
+    // are separate ramps instead of one shared formula that only worked for the dark one.
+    const PAPER = "#FBF8F1";
+    const INK = "#221E1A";
+    const screen = (base: string) => (dark ? base : mix(PAPER, tint(seed, 0.92), 0.35));
     const secondary = dark ? tint(primary, 0.3) : mix(primary, "#000000", 0.1);
     const tertiary = dark ? tint(primary, 0.55) : mix(primary, "#FFFFFF", 0.25);
     const onNight = mix("#E8EDE9", seed, 0.12);
     return makePalette({
-      surface: screen("#0B0D0C", 0),
-      surfaceContainerLowest: screen("#070908", 0),
-      surfaceContainerLow: screen("#0D100F", 0),
-      surfaceContainer: screen("#101413", 0),
-      surfaceContainerHigh: screen("#141918", 0),
-      surfaceContainerHighest: screen("#18201E", 0),
-      onSurface: dark ? onNight : shade(seed, 0.7),
-      onSurfaceVariant: dark ? mix("#AEB6B1", seed, 0.1) : shade(seed, 0.5),
+      surface: dark ? "#0B0D0C" : PAPER,
+      surfaceContainerLowest: dark ? "#070908" : "#FFFFFF",
+      surfaceContainerLow: dark ? "#0D100F" : screen("#E9E4D8"),
+      surfaceContainer: dark ? "#101413" : screen("#E4DECF"),
+      surfaceContainerHigh: dark ? "#141918" : screen("#DCD5C4"),
+      surfaceContainerHighest: dark ? "#18201E" : screen("#D2CAB7"),
+      onSurface: dark ? onNight : INK,
+      onSurfaceVariant: dark ? mix("#AEB6B1", seed, 0.1) : mix(INK, PAPER, 0.34),
       outline: dark ? mix(primary, "#000000", 0.35) : shade(primary, 0.08),
-      outlineVariant: dark ? mix(primary, "#000000", 0.65) : tint(primary, 0.5),
+      outlineVariant: dark ? mix(primary, "#000000", 0.65) : mix(primary, PAPER, 0.62),
       primary,
       primaryContainer,
       onPrimaryContainer: ink(primaryContainer),

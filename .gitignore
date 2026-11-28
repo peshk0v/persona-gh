@@ -9,3 +9,4 @@ node_modules
 .project-status.md
 .tmp/
 .gigatool/
+.multitool/

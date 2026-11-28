@@ -70,6 +70,7 @@ export const blueprint: Theme = {
     `<pattern id="bpFine" width="5" height="5" patternUnits="userSpaceOnUse">` +
     `<path d="M5 0H0V5" fill="none" stroke="${p.outlineVariant}" stroke-width=".5" opacity=".55"/>` +
     `</pattern>`,
+  heroInset: 250,
   hero: (p, _dark, login) => {
     const tag = (login || "profile").toUpperCase().slice(0, 20);
     return (
