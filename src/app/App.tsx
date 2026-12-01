@@ -3,15 +3,14 @@ import { AnimatePresence, motion, Reorder, useDragControls } from "motion/react"
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { projectList } from "../render/blocks";
 import { deflateSync, inflateSync, strFromU8, strToU8 } from "fflate";
-import { BLOCKS, defaults, getTheme, render, REPO_URL, slug, usedIcons, type BlockId, type Config, type Data, type Lang, type ShapeName } from "../render";
+import { BLOCKS, defaults, getTheme, render, REPO_URL, slug, usedIcons, type BlockId, type Config, type Data, type Lang } from "../render";
 import { buildZip, DEMO, hasIcon, LoadError, loadAllIcons, loadProfile, profileFiles, store, type Loaded } from "./data";
 import { SheetBody, type SheetId } from "./editors";
 import { DICTS, type Dict } from "./i18n";
-import { bouncy, Button, Glyph, IconButton, Morph, quick, spring, useCycle } from "./ui";
+import { bouncy, Button, Glyph, IconButton, Morph, quick, spring } from "./ui";
 
 type Theme = "system" | "light" | "dark";
 const DEMO_LOGIN = "nova";
-const CYCLE: ShapeName[] = ["cookie", "clover", "sunny", "flower", "gem", "soft", "cookie12"];
 
 // Storage
 function read<T>(key: string, fallback: T): T {
@@ -529,8 +528,11 @@ function Logo() {
 }
 
 function Loader() {
-  const shape = useCycle(CYCLE, 520);
-  return <Morph shape={shape} size={26} spin className="loader" />;
+  return (
+    <svg className="spinner" width={18} height={18} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="14 40" strokeLinecap="round" />
+    </svg>
+  );
 }
 
 function Block({ id, t, radius, children, active, onEdit, onHide }: { id: BlockId; t: Dict; radius: number; children: ReactNode; active: boolean; onEdit?: () => void; onHide: () => void }) {
@@ -746,25 +748,33 @@ function Landing({ login, t, dark, lang, onRemix, onScratch }: { login: string; 
   }, [hero]);
   return (
     <main className="landing">
-      <motion.div className="land-card" initial={{ opacity: 0, y: 30, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={spring}>
-        <Logo />
-        <h1>{t.landTitle}</h1>
-        <p>{t.landText.replace("{login}", login)}</p>
-        <div className="land-preview">
-          <AnimatePresence mode="wait">
-            {hero ? (
-              <motion.img draggable={false} key="h" src={hero} alt={login} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={spring} />
-            ) : missing ? (
-              <motion.p key="m" className="note" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{t.landMissing}</motion.p>
-            ) : (
-              <motion.div key="l" className="land-loading" exit={{ opacity: 0 }}><Loader /></motion.div>
-            )}
-          </AnimatePresence>
+      <motion.div className="land" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
+        <div className="land-copy">
+          <Logo />
+          <h1>{t.landTitle}</h1>
+          <p>{t.landText.replace("{login}", login)}</p>
+          <div className="land-actions">
+            <Button icon="auto_awesome_mosaic" onClick={() => theirs && onRemix(theirs)} disabled={!theirs}>{t.landRemix}</Button>
+            <Button kind="tonal" icon="edit_square" onClick={onScratch}>{t.landScratch}</Button>
+            <Button kind="text" icon="brand:github" href={REPO_URL}>{t.landRepo}</Button>
+          </div>
         </div>
-        <div className="land-actions">
-          <Button icon="auto_awesome_mosaic" onClick={() => theirs && onRemix(theirs)} disabled={!theirs}>{t.landRemix}</Button>
-          <Button kind="tonal" icon="edit_square" onClick={onScratch}>{t.landScratch}</Button>
-          <Button kind="text" icon="brand:github" href={REPO_URL}>{t.landRepo}</Button>
+        <div className="land-figure">
+          <div className="land-figure-head">
+            <Glyph name="book_2" size={16} />
+            <span>{login} / README.md</span>
+          </div>
+          <div className="land-preview">
+            <AnimatePresence mode="wait">
+              {hero ? (
+                <motion.img draggable={false} key="h" src={hero} alt={login} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={spring} />
+              ) : missing ? (
+                <motion.p key="m" className="note" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{t.landMissing}</motion.p>
+              ) : (
+                <motion.div key="l" className="land-loading" exit={{ opacity: 0 }}><Loader /></motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </motion.div>
     </main>
