@@ -1,4 +1,4 @@
-﻿import { hexFromArgb, sourceColorFromImage } from "@material/material-color-utilities";
+import { hexFromArgb, sourceColorFromImage } from "@material/material-color-utilities";
 import { AnimatePresence, motion, Reorder, useDragControls } from "motion/react";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { projectList } from "../render/blocks";
@@ -7,7 +7,7 @@ import { BLOCKS, defaults, getTheme, render, REPO_URL, slug, usedIcons, type Blo
 import { buildZip, DEMO, hasIcon, LoadError, loadAllIcons, loadProfile, profileFiles, store, type Loaded } from "./data";
 import { SheetBody, type SheetId } from "./editors";
 import { DICTS, type Dict } from "./i18n";
-import { bouncy, Button, Glyph, IconButton, Morph, spring, useCycle } from "./ui";
+import { bouncy, Button, Glyph, IconButton, Morph, quick, spring, useCycle } from "./ui";
 
 type Theme = "system" | "light" | "dark";
 const DEMO_LOGIN = "nova";
@@ -37,19 +37,29 @@ function initialLang(): Lang {
 function migrate(c: Config | null, lang: Lang): Config {
   const base = defaults(DEMO_LOGIN, lang);
   if (!c || c.version !== 1) return base;
+  const saved = (c.order ?? []).filter((b) => BLOCKS.includes(b));
+  // Blocks that did not exist when the setup was saved start hidden, so an installed
+  // profile never grows new cards behind its owner's back. They sit in the tray.
+  const added = BLOCKS.filter((b) => !saved.includes(b));
   return {
     ...base,
     ...c,
     theme: c.theme ?? base.theme,
     hero: { ...base.hero, ...c.hero },
     about: { ...base.about, ...c.about },
+    now: { ...base.now, ...c.now },
     stack: { ...base.stack, ...c.stack },
+    levels: { ...base.levels, ...c.levels },
+    timeline: { ...base.timeline, ...c.timeline },
+    links: { ...base.links, ...c.links },
+    quote: { ...base.quote, ...c.quote },
     projects: { ...base.projects, ...c.projects },
     stats: { ...base.stats, ...c.stats },
     buttons: { ...base.buttons, ...c.buttons },
     streak: { ...base.streak, ...c.streak },
     socials: { ...base.socials, ...c.socials },
-    order: placeNew(c.order.filter((b) => BLOCKS.includes(b))),
+    order: placeNew(saved),
+    hidden: [...new Set([...(c.hidden ?? []), ...added])],
   };
 }
 
@@ -155,8 +165,6 @@ function useWide() {
   return wide;
 }
 
-const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
-
 // App
 export default function App() {
   const [lang, setLang] = useState<Lang>(initialLang);
@@ -202,8 +210,12 @@ export default function App() {
 
   const p = useMemo(() => getTheme(config.theme).palette(config.seed, config.scheme, dark), [config.theme, config.seed, config.scheme, dark]);
   useEffect(() => {
+    // The editor chrome keeps its own neutral ramp. Only the seed accent comes
+    // from the card theme, so switching themes never recolors the interface.
     const root = document.documentElement;
-    for (const [k, v] of Object.entries(p)) root.style.setProperty(`--${kebab(k)}`, v);
+    root.style.setProperty("--primary", p.primary);
+    root.style.setProperty("--on-primary", p.onPrimary);
+    root.style.setProperty("--primary-container", p.primaryContainer);
     root.style.colorScheme = dark ? "dark" : "light";
     root.dataset.theme = dark ? "dark" : "light";
   }, [p, dark]);
@@ -362,7 +374,6 @@ export default function App() {
   if (landing && from) {
     return (
       <div className="app">
-        <Backdrop />
         <Landing
           login={from}
           t={t}
@@ -380,7 +391,6 @@ export default function App() {
 
   return (
     <div className="app">
-      <Backdrop />
       <header className="topbar">
         <Logo />
         <form
@@ -390,16 +400,16 @@ export default function App() {
             load(input);
           }}
         >
-          <Glyph name="brand:github" size={22} />
+          <Glyph name="brand:github" size={18} />
           <input ref={field} value={input} onChange={(e) => setInput(e.target.value)} placeholder={t.login} spellCheck={false} autoCapitalize="off" aria-label={t.login} />
           <AnimatePresence mode="wait" initial={false}>
             {loading ? (
-              <motion.span key="l" className="login-state" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={bouncy}>
+              <motion.span key="l" className="login-state" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={quick}>
                 <Loader />
               </motion.span>
             ) : (
-              <motion.button key="b" type="submit" className="login-go" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={bouncy} whileTap={{ scale: 0.85 }} aria-label={t.load}>
-                <Glyph name="arrow_outward" size={20} />
+              <motion.button key="b" type="submit" className="login-go" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={quick} whileTap={{ scale: 0.96 }} aria-label={t.load}>
+                <Glyph name="arrow_outward" size={18} />
               </motion.button>
             )}
           </AnimatePresence>
@@ -407,9 +417,9 @@ export default function App() {
         <div className="actions">
           <IconButton icon="share" title={t.share} onClick={share} />
           <IconButton icon="palette" title={t.style} onClick={() => setSheet(sheet === "style" ? null : "style")} active={sheet === "style"} />
-          <motion.button type="button" className="lang-btn" onClick={switchLang} whileTap={{ scale: 0.85 }} transition={bouncy} title={t.language}>
+          <motion.button type="button" className="lang-btn" onClick={switchLang} whileTap={{ scale: 0.96 }} transition={quick} title={t.language}>
             <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span key={lang} initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -14, opacity: 0 }} transition={spring}>
+              <motion.span key={lang} initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -6, opacity: 0 }} transition={quick}>
                 {lang.toUpperCase()}
               </motion.span>
             </AnimatePresence>
@@ -460,13 +470,13 @@ export default function App() {
 
           <AnimatePresence>
             {hidden.length > 0 && (
-              <motion.div className="tray" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }} transition={spring}>
+              <motion.div className="tray" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={spring}>
                 <span className="tray-title">{t.hidden}</span>
                 <div className="chips-wrap">
                   <AnimatePresence>
                     {hidden.map((id) => (
-                      <motion.button key={id} type="button" layout className="filter-chip" onClick={() => show(id)} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} whileTap={{ scale: 0.9 }} transition={bouncy}>
-                        <Glyph name="add" size={18} />
+                      <motion.button key={id} type="button" layout className="filter-chip" onClick={() => show(id)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} whileTap={{ scale: 0.98 }} transition={quick}>
+                        <Glyph name="add" size={16} />
                         {t.blocks[id]}
                       </motion.button>
                     ))}
@@ -500,7 +510,7 @@ export default function App() {
 
       <AnimatePresence>
         {toast && (
-          <motion.div className="toast" role="status" initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} transition={bouncy}>
+          <motion.div className="toast" role="status" initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 8, opacity: 0 }} transition={spring}>
             {toast}
           </motion.div>
         )}
@@ -511,12 +521,8 @@ export default function App() {
 
 // Parts
 function Logo() {
-  const shape = useCycle(CYCLE, 2600);
   return (
     <div className="logo">
-      <motion.span className="logo-mark" whileHover={{ rotate: 90, scale: 1.1 }} transition={bouncy}>
-        <Morph shape={shape} size={34} />
-      </motion.span>
       <span className="logo-text">persona-gh</span>
     </div>
   );
@@ -525,17 +531,6 @@ function Logo() {
 function Loader() {
   const shape = useCycle(CYCLE, 520);
   return <Morph shape={shape} size={26} spin className="loader" />;
-}
-
-function Backdrop() {
-  const a = useCycle(CYCLE, 5200);
-  const b = useCycle([...CYCLE].reverse(), 6100);
-  return (
-    <div className="backdrop" aria-hidden="true">
-      <Morph shape={a} size={620} className="bd bd-a" />
-      <Morph shape={b} size={420} className="bd bd-b" />
-    </div>
-  );
 }
 
 function Block({ id, t, radius, children, active, onEdit, onHide }: { id: BlockId; t: Dict; radius: number; children: ReactNode; active: boolean; onEdit?: () => void; onHide: () => void }) {
@@ -552,13 +547,13 @@ function Block({ id, t, radius, children, active, onEdit, onHide }: { id: BlockI
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.9 }}
       transition={spring}
-      whileDrag={{ scale: 1.02, zIndex: 10 }}
+      whileDrag={{ zIndex: 10, boxShadow: "0 16px 32px -16px rgb(0 0 0 / .25)" }}
       onClick={onEdit}
     >
       {children}
       <div className="block-tools" onClick={(e) => e.stopPropagation()}>
         <span className="tool grip" onPointerDown={(e) => controls.start(e)} title={t.move}>
-          <Glyph name="drag_indicator" size={20} />
+          <Glyph name="drag_indicator" size={18} />
         </span>
         {onEdit && <IconButton icon="edit" title={t.edit} onClick={onEdit} />}
         <IconButton icon="visibility_off" title={t.hide} onClick={onHide} />
@@ -574,6 +569,18 @@ function BlockView({ id, config, data, src, size, fill, ratio }: { id: BlockId; 
       <div className="cards">
         {repos.map((r) => (
           <img draggable={false} key={r.name} src={src(`project-${slug(r.name)}`)} alt={r.name} style={{ aspectRatio: 1 / (ratio(`project-${slug(r.name)}`) || 1) }} />
+        ))}
+      </div>
+    );
+  }
+  if (id === "links") {
+    // Rows are separate images in the README so each one carries its own link;
+    // the editor stacks them back into one card.
+    const w = fill("links-1");
+    return (
+      <div className="links">
+        {config.links.items.map((l, n) => (
+          <img draggable={false} key={n} src={src(`links-${n + 1}`)} alt={l.label} style={{ width: w, height: w * ratio(`links-${n + 1}`) }} />
         ))}
       </div>
     );
@@ -603,11 +610,7 @@ function Sheet({ title, children, onClose, wide, t }: { title: string; children:
       {!wide && <motion.div className="scrim sheet-scrim" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />}
       <motion.aside className={`sheet${wide ? " side" : " bottom"}`} initial={from} animate={{ x: 0, y: 0, opacity: 1 }} exit={from} transition={spring}>
         <div className="sheet-head">
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.h2 key={title} initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }} transition={spring}>
-              {title}
-            </motion.h2>
-          </AnimatePresence>
+          <h2>{title}</h2>
           <IconButton icon="close" title={t.close} onClick={onClose} />
         </div>
         <div className="sheet-body">{children}</div>

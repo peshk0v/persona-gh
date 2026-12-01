@@ -1,4 +1,18 @@
-export type BlockId = "hero" | "about" | "stack" | "projects" | "stats" | "streak" | "socials" | "wave" | "buttons";
+export type BlockId =
+  | "hero"
+  | "about"
+  | "now"
+  | "stack"
+  | "levels"
+  | "timeline"
+  | "projects"
+  | "links"
+  | "quote"
+  | "stats"
+  | "streak"
+  | "socials"
+  | "wave"
+  | "buttons";
 export type ShapeName = "cookie" | "cookie12" | "clover" | "sunny" | "flower" | "pill" | "soft" | "gem";
 export type SchemeName = "tonalSpot" | "vibrant" | "expressive" | "fidelity" | "monochrome";
 export type ThemeId = "material-3" | "minimalism" | "warm-minimalism" | "glassmorphism" | "neumorphism" | "bento-grid" | "retropixel" | "windows-95" | "classic-mac" | "terminal" | "blueprint";
@@ -45,7 +59,12 @@ export interface Config {
     chips: Item[];
   };
   about: { title: string; items: Item[] };
+  now: { title: string; items: { icon: string; label: string; text: string }[] };
   stack: { title: string; groups: { title: string; items: Item[] }[] };
+  levels: { title: string; items: { icon: string; label: string; value: number }[] };
+  timeline: { title: string; items: { meta: string; label: string; text: string }[] };
+  links: { title: string; items: { meta: string; label: string; url: string }[] };
+  quote: { text: string; author: string };
   projects: {
     source: "pinned" | "manual";
     repos: string[];

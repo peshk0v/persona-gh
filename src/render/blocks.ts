@@ -234,6 +234,40 @@ export function about(ctx: Ctx) {
   return svg(W, h, b.join(""), c.about.title, c.motion, { th, dark, p, backdrop: true, bleed: true });
 }
 
+// Now
+export function now(ctx: Ctx) {
+  const { c, p, i, th, dark } = ctx;
+  const items = c.now.items;
+  const gap = 12;
+  const tw = (W - 56 - gap) / 2;
+  const tileH = 88;
+  const rows = Math.ceil(items.length / 2);
+  const h = 86 + rows * (tileH + 10) + 4;
+  const b = [surface(th.row(p, dark), 0, 0, W, h)];
+  b.push(sectionTitle(28, 26, c.now.title, "bolt", ctx));
+  items.forEach((item, n) => {
+    // An odd last tile takes the whole row instead of leaving a hole next to it.
+    const solo = items.length % 2 === 1 && n === items.length - 1;
+    const x = 28 + (solo ? 0 : (n % 2) * (tw + gap));
+    const w = solo ? W - 56 : tw;
+    const y = 86 + Math.floor(n / 2) * (tileH + 10);
+    const d = 0.1 + n * 0.07;
+    b.push(`<g class="up" style="animation-delay:${d.toFixed(2)}s">`);
+    b.push(surface(th.inner(p, dark), x, y, w, tileH));
+    b.push(`<path d="${framePath(th.iconShape ?? "square", x + 40, y + 44, 17, th.radius.cell)}" fill="${p.primaryContainer}"/>`);
+    b.push(icon(i, item.icon, x + 31, y + 35, 18, p.onPrimaryContainer));
+    const tx = x + 70;
+    const room = w - 70 - 20;
+    const meta = item.label.toUpperCase();
+    b.push(txt(tx, y + 34, fit(meta, 12, room - meta.length * 1.2, 600, ms(th, 600), th.mono), 12, p.onSurfaceVariant, { weight: 600, extra: ' letter-spacing="1.2"' }));
+    wrap(item.text, 15, room, 500, 2, ms(th, 500), th.mono).forEach((line, li) => {
+      b.push(txt(tx, y + 56 + li * 18, line, 15, p.onSurface, { weight: 500 }));
+    });
+    b.push("</g>");
+  });
+  return svg(W, h, b.join(""), c.now.title, c.motion, { th, dark, p, backdrop: true, bleed: true });
+}
+
 // Stack
 export function stack(ctx: Ctx) {
   const { c, p, i, th, dark } = ctx;
@@ -356,6 +390,148 @@ export function card(ctx: Ctx, repo: Repo, index: number) {
     d0 + 0.4,
   ));
   return svg(w, h, b.join(""), v.title, c.motion, { th, dark, p, backdrop: pad === 0, bleed: true });
+}
+
+// Levels
+export function levels(ctx: Ctx) {
+  const { c, p, i, th, dark } = ctx;
+  const items = c.levels.items;
+  const rowH = 48;
+  const h = 86 + items.length * rowH + 8;
+  const b = [surface(th.row(p, dark), 0, 0, W, h)];
+  b.push(sectionTitle(28, 26, c.levels.title, "trending_up", ctx));
+  const bx = 74;
+  const bw = W - bx - 28;
+  items.forEach((item, n) => {
+    const y = 86 + n * rowH;
+    const d = 0.1 + n * 0.07;
+    const value = Math.max(0, Math.min(100, Math.round(Number(item.value) || 0)));
+    const pct = `${value}%`;
+    const pctW = textWidth(pct, 14, 600, ms(th, 600), th.mono);
+    const label = fit(item.label, 16, bw - pctW - 16, 500, ms(th, 500), th.mono);
+    b.push(`<g class="up" style="animation-delay:${d.toFixed(2)}s">`);
+    b.push(`<path d="${framePath(th.iconShape ?? "square", 47, y + 13, 13, th.radius.cell)}" fill="${p.primaryContainer}"/>`);
+    b.push(icon(i, item.icon, 40, y + 6, 14, p.onPrimaryContainer));
+    b.push(txt(bx, y + 18, label, 16, p.onSurface, { weight: 500 }));
+    b.push(txt(W - 28, y + 18, pct, 14, p.onSurfaceVariant, { weight: 600, anchor: "end" }));
+    b.push(surface({ fill: p.surfaceContainerHighest, rx: th.radius.bar }, bx, y + 29, bw, 8));
+    const fillW = value === 0 ? 0 : Math.max(8, (bw * value) / 100);
+    if (fillW > 0) {
+      b.push(`<g class="grow" style="animation-delay:${(d + 0.14).toFixed(2)}s">${surface({ fill: p.primary, rx: th.radius.bar }, bx, y + 29, fillW, 8)}</g>`);
+    }
+    b.push("</g>");
+  });
+  return svg(W, h, b.join(""), c.levels.title, c.motion, { th, dark, p, backdrop: true, bleed: true });
+}
+
+// Timeline
+export function timeline(ctx: Ctx) {
+  const { c, p, i, th, dark } = ctx;
+  const tx = 86;
+  const items = c.timeline.items.map((item) => ({
+    ...item,
+    lines: item.text ? wrap(item.text, 14, W - tx - 28, 400, 3, ms(th, 400), th.mono) : [],
+  }));
+  // Positions are measured first: the rail has to reach the last dot, not the card edge.
+  const tops: number[] = [];
+  let y = 88;
+  for (const item of items) {
+    tops.push(y);
+    y += (item.meta ? 20 : 0) + 28 + item.lines.length * 20 + 16;
+  }
+  const h = y + 12;
+  const b = [surface(th.row(p, dark), 0, 0, W, h)];
+  b.push(sectionTitle(28, 26, c.timeline.title, "history", ctx));
+  const railX = 48;
+  if (items.length) {
+    b.push(`<path class="grow-y" style="animation-delay:.1s" d="M${railX} 84 L${railX} ${tops[tops.length - 1] + 10}" fill="none" stroke="${p.outlineVariant}" stroke-width="${th.line.cell}"/>`);
+  }
+  items.forEach((item, n) => {
+    const d = 0.12 + n * 0.09;
+    const top = tops[n];
+    const dotY = top + (item.meta ? 8 : 12);
+    const dot = th.badge === "circle"
+      ? `<circle cx="${railX}" cy="${dotY}" r="9" fill="${p.primaryContainer}"/><circle cx="${railX}" cy="${dotY}" r="4" fill="${p.primary}"/>`
+      : `<path d="${framePath("square", railX, dotY, 9, th.radius.cell)}" fill="${p.primaryContainer}"/><path d="${framePath("square", railX, dotY, 3.5, Math.max(0, th.radius.cell - 6))}" fill="${p.primary}"/>`;
+    b.push(pop(dot, d));
+    let lineTop = top;
+    if (item.meta) {
+      const meta = th.heading.uppercase ? item.meta.toUpperCase() : item.meta;
+      b.push(txt(tx, top + 12, fit(meta, 12, W - tx - 28, 600, ms(th, 600), th.mono), 12, p.primary, { weight: 600, cls: "fade", delay: d, extra: ' letter-spacing="1.2"' }));
+      lineTop += 20;
+    }
+    b.push(txt(tx, lineTop + 20, fit(item.label, 18, W - tx - 28, 600, ms(th, 600), th.mono), 18, p.onSurface, { weight: 600, cls: "up", delay: d + 0.04 }));
+    item.lines.forEach((text, li) => {
+      b.push(txt(tx, lineTop + 42 + li * 20, text, 14, p.onSurfaceVariant, { cls: "fade-up", delay: d + 0.08 + li * 0.04 }));
+    });
+  });
+  return svg(W, h, b.join(""), c.timeline.title, c.motion, { th, dark, p, backdrop: true, bleed: true });
+}
+
+// Links
+export function links(ctx: Ctx) {
+  const { c, p, i, th, dark } = ctx;
+  const items = c.links.items;
+  const files: Record<string, string> = {};
+  if (!items.length) return files;
+  const rowH = 58;
+  const head = 86;
+  const H = head + items.length * rowH + 6;
+  const base = th.row(p, dark);
+  // Each row is a separate image so the README can wrap it in its own link; a
+  // filtered outer shadow would restart at every seam, so the card keeps its fill.
+  const spec = base.filter ? { ...base, filter: undefined } : base;
+  const bd = th.backdrop ? th.backdrop(p, dark, W, H) : "";
+  const headBody = sectionTitle(28, 26, c.links.title, "article", ctx);
+  const metaW = 74;
+  items.forEach((item, n) => {
+    const top = head + n * rowH;
+    const d = 0.1 + n * 0.06;
+    const first = n === 0;
+    const last = n === items.length - 1;
+    // The card is painted once at full height and each piece looks at its own slice,
+    // so corners, stroke and theme backdrop stay continuous across the seams.
+    const y0 = first ? 0 : top;
+    const height = (first ? head + rowH : rowH) + (last ? 6 : 0);
+    let body = `<g class="up" style="animation-delay:${d.toFixed(2)}s">`;
+    if (item.meta) {
+      const meta = th.heading.uppercase ? item.meta.toUpperCase() : item.meta;
+      body += txt(28, top + 25, fit(meta, 12, metaW - 12, 600, ms(th, 600), th.mono), 12, p.onSurfaceVariant, { weight: 600, extra: ' letter-spacing="1"' });
+    }
+    const label = fit(item.label, 16, W - 28 - 44 - (28 + metaW), 500, ms(th, 500), th.mono);
+    body += txt(28 + metaW, top + 25, label, 16, p.onSurface, { weight: 500 });
+    body += icon(i, "arrow_outward", W - 46, top + 13, 18, p.primary);
+    if (!last) body += `<path d="M28 ${top + rowH - 1} H${W - 28}" stroke="${p.outlineVariant}" stroke-width="${th.line.hairline}" fill="none"/>`;
+    body += "</g>";
+    files[`links-${n + 1}`] = svg(
+      W,
+      height,
+      `<g transform="translate(0 ${-y0})">${bd}${surface(spec, 0, 0, W, H)}${first ? headBody : ""}${body}</g>`,
+      item.label,
+      c.motion,
+      { th, dark, p },
+    );
+  });
+  return files;
+}
+
+// Quote
+export function quote(ctx: Ctx) {
+  const { c, p, th, dark } = ctx;
+  const size = 25;
+  const lines = wrap(c.quote.text, size, W - 96 - 28, 500, 4, ms(th, 500), th.mono);
+  const lh = 36;
+  const author = c.quote.author.trim();
+  const h = 74 + lines.length * lh + (author ? 36 : 8);
+  const b = [surface(th.row(p, dark), 0, 0, W, h)];
+  b.push(pop(txt(28, 92, "“", 72, p.primary, { weight: 700, extra: ' opacity=".85"' }), 0.05));
+  lines.forEach((line, n) => {
+    b.push(txt(96, 92 + n * lh, line, size, p.onSurface, { weight: 500, cls: "up", delay: 0.1 + n * 0.07 }));
+  });
+  if (author) {
+    b.push(txt(96, 92 + (lines.length - 1) * lh + 38, `— ${fit(author, 14, W - 96 - 28, 600, ms(th, 600), th.mono)}`, 14, p.onSurfaceVariant, { weight: 600, cls: "fade", delay: 0.35 }));
+  }
+  return svg(W, h, b.join(""), c.quote.text, c.motion, { th, dark, p, backdrop: true, bleed: true });
 }
 
 // Stats

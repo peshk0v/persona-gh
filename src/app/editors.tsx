@@ -5,9 +5,9 @@ import { THEME_IDS } from "../render";
 import type { Config, Data, Repo, SchemeName, ThemeId } from "../render";
 import type { Dict } from "./i18n";
 import { activePreset, applyPreset, PRESETS, type PresetId } from "./presets";
-import { bouncy, Button, Field, Glyph, IconButton, IconSelect, ItemList, Section, Segmented, ShapePicker, spring, Switch } from "./ui";
+import { bouncy, Button, Field, Glyph, IconButton, IconSelect, ItemList, quick, Range, Section, Segmented, ShapePicker, spring, Switch } from "./ui";
 
-export type SheetId = "hero" | "about" | "stack" | "projects" | "stats" | "streak" | "socials" | "buttons" | "style";
+export type SheetId = "hero" | "about" | "now" | "stack" | "levels" | "timeline" | "links" | "quote" | "projects" | "stats" | "streak" | "socials" | "buttons" | "style";
 
 interface Props {
   c: Config;
@@ -53,6 +53,39 @@ function About({ c, set, t }: Props) {
   );
 }
 
+// Now
+function Now({ c, set, t }: Props) {
+  const items = c.now.items;
+  const up = (next: typeof items) => set((c) => ({ ...c, now: { ...c.now, items: next } }));
+  return (
+    <>
+      <Section>
+        <Field label={t.title} value={c.now.title} onChange={(title) => set((c) => ({ ...c, now: { ...c.now, title } }))} maxLength={40} />
+      </Section>
+      <AnimatePresence initial={false}>
+        {items.map((item, i) => {
+          const setI = (v: Partial<typeof item>) => up(items.map((x, j) => (j === i ? { ...x, ...v } : x)));
+          return (
+            <motion.div key={i} className="group-card" layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={spring}>
+              <div className="group-head">
+                <IconSelect value={item.icon} onChange={(icon) => setI({ icon })} t={t} />
+                <Field value={item.label} placeholder={t.caption} onChange={(label) => setI({ label })} maxLength={22} />
+                <IconButton icon="delete" title={t.remove} onClick={() => up(items.filter((_, j) => j !== i))} />
+              </div>
+              <Field label={t.text} value={item.text} onChange={(text) => setI({ text })} maxLength={70} />
+            </motion.div>
+          );
+        })}
+      </AnimatePresence>
+      {items.length < 6 && (
+        <Button kind="outlined" icon="add" onClick={() => up([...items, { icon: "bolt", label: "", text: "" }])}>
+          {t.add}
+        </Button>
+      )}
+    </>
+  );
+}
+
 // Stack
 function Stack({ c, set, t }: Props) {
   const groups = c.stack.groups;
@@ -80,6 +113,117 @@ function Stack({ c, set, t }: Props) {
         </Button>
       )}
     </>
+  );
+}
+
+// Levels
+function Levels({ c, set, t }: Props) {
+  const items = c.levels.items;
+  const up = (next: typeof items) => set((c) => ({ ...c, levels: { ...c.levels, items: next } }));
+  return (
+    <>
+      <Section>
+        <Field label={t.title} value={c.levels.title} onChange={(title) => set((c) => ({ ...c, levels: { ...c.levels, title } }))} maxLength={40} />
+      </Section>
+      <AnimatePresence initial={false}>
+        {items.map((item, i) => {
+          const setI = (v: Partial<typeof item>) => up(items.map((x, j) => (j === i ? { ...x, ...v } : x)));
+          return (
+            <motion.div key={i} className="group-card" layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={spring}>
+              <div className="group-head">
+                <IconSelect value={item.icon} onChange={(icon) => setI({ icon })} t={t} />
+                <Field value={item.label} placeholder={t.label} onChange={(label) => setI({ label })} maxLength={24} />
+                <IconButton icon="delete" title={t.remove} onClick={() => up(items.filter((_, j) => j !== i))} />
+              </div>
+              <Range label={t.level} value={item.value} onChange={(value) => setI({ value })} />
+            </motion.div>
+          );
+        })}
+      </AnimatePresence>
+      {items.length < 8 && (
+        <Button kind="outlined" icon="add" onClick={() => up([...items, { icon: "code", label: "", value: 50 }])}>
+          {t.add}
+        </Button>
+      )}
+    </>
+  );
+}
+
+// Timeline
+function Timeline({ c, set, t }: Props) {
+  const items = c.timeline.items;
+  const up = (next: typeof items) => set((c) => ({ ...c, timeline: { ...c.timeline, items: next } }));
+  return (
+    <>
+      <Section>
+        <Field label={t.title} value={c.timeline.title} onChange={(title) => set((c) => ({ ...c, timeline: { ...c.timeline, title } }))} maxLength={40} />
+      </Section>
+      <AnimatePresence initial={false}>
+        {items.map((item, i) => {
+          const setI = (v: Partial<typeof item>) => up(items.map((x, j) => (j === i ? { ...x, ...v } : x)));
+          return (
+            <motion.div key={i} className="group-card" layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={spring}>
+              <div className="group-head">
+                <Field value={item.meta} placeholder={t.metaLabel} onChange={(meta) => setI({ meta })} maxLength={16} />
+                <IconButton icon="delete" title={t.remove} onClick={() => up(items.filter((_, j) => j !== i))} />
+              </div>
+              <Field label={t.label} value={item.label} onChange={(label) => setI({ label })} maxLength={40} />
+              <Field label={t.description} value={item.text} onChange={(text) => setI({ text })} multiline maxLength={130} />
+            </motion.div>
+          );
+        })}
+      </AnimatePresence>
+      {items.length < 8 && (
+        <Button kind="outlined" icon="add" onClick={() => up([...items, { meta: "", label: "", text: "" }])}>
+          {t.add}
+        </Button>
+      )}
+    </>
+  );
+}
+
+// Links
+function Links({ c, set, t }: Props) {
+  const items = c.links.items;
+  const up = (next: typeof items) => set((c) => ({ ...c, links: { ...c.links, items: next } }));
+  return (
+    <>
+      <Section>
+        <Field label={t.title} value={c.links.title} onChange={(title) => set((c) => ({ ...c, links: { ...c.links, title } }))} maxLength={40} />
+        <p className="note">{t.linksNote}</p>
+      </Section>
+      <AnimatePresence initial={false}>
+        {items.map((item, i) => {
+          const setI = (v: Partial<typeof item>) => up(items.map((x, j) => (j === i ? { ...x, ...v } : x)));
+          return (
+            <motion.div key={i} className="group-card" layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={spring}>
+              <div className="group-head">
+                <Field value={item.meta} placeholder={t.metaLabel} onChange={(meta) => setI({ meta })} maxLength={16} />
+                <IconButton icon="delete" title={t.remove} onClick={() => up(items.filter((_, j) => j !== i))} />
+              </div>
+              <Field label={t.label} value={item.label} onChange={(label) => setI({ label })} maxLength={60} />
+              <Field label={t.writingLink} value={item.url} placeholder={t.linkPlaceholder} onChange={(url) => setI({ url })} />
+            </motion.div>
+          );
+        })}
+      </AnimatePresence>
+      {items.length < 8 && (
+        <Button kind="outlined" icon="add" onClick={() => up([...items, { meta: "", label: "", url: "https://" }])}>
+          {t.add}
+        </Button>
+      )}
+    </>
+  );
+}
+
+// Quote
+function Quote({ c, set, t }: Props) {
+  const up = (v: Partial<Config["quote"]>) => set((c) => ({ ...c, quote: { ...c.quote, ...v } }));
+  return (
+    <Section>
+      <Field label={t.quoteText} value={c.quote.text} onChange={(text) => up({ text })} multiline maxLength={180} />
+      <Field label={t.author} value={c.quote.author} onChange={(author) => up({ author })} maxLength={40} />
+    </Section>
   );
 }
 
@@ -111,7 +255,7 @@ function Projects({ c, set, t, d }: Props) {
               {d.all.map((r) => {
                 const n = pr.repos.indexOf(r.name);
                 return (
-                  <motion.button key={r.name} type="button" layout className={`filter-chip${n >= 0 ? " on" : ""}`} onClick={() => toggle(r.name)} whileTap={{ scale: 0.92 }} transition={bouncy}>
+                  <motion.button key={r.name} type="button" layout className={`filter-chip${n >= 0 ? " on" : ""}`} onClick={() => toggle(r.name)} whileTap={{ scale: 0.98 }} transition={quick}>
                     {n >= 0 && <span className="chip-num">{n + 1}</span>}
                     {r.name}
                   </motion.button>
@@ -152,7 +296,7 @@ function RepoRow({ repo: r, index, c, t, open, onToggle, up }: { repo: Repo; ind
   const v = projectView(c, r, index);
   const setO = (x: Partial<typeof o>) => up({ overrides: { ...pr.overrides, [r.name]: { ...o, ...x } } });
   return (
-    <Reorder.Item value={r.name} as="div" className={`repo${open ? " open" : ""}`} dragListener={false} dragControls={controls} transition={spring} whileDrag={{ scale: 1.03, zIndex: 5 }}>
+    <Reorder.Item value={r.name} as="div" className={`repo${open ? " open" : ""}`} dragListener={false} dragControls={controls} transition={spring} whileDrag={{ zIndex: 5, boxShadow: "0 16px 32px -16px rgb(0 0 0 / .25)" }}>
       <div className="repo-head">
         <span className="grip" onPointerDown={(e) => controls.start(e)} title={t.move}>
           <Glyph name="drag_indicator" size={20} />
@@ -160,7 +304,7 @@ function RepoRow({ repo: r, index, c, t, open, onToggle, up }: { repo: Repo; ind
         <button type="button" className="repo-open" onClick={onToggle}>
           <span className="repo-icon"><Glyph name={v.icon} size={20} /></span>
           <span className="repo-name">{r.name}</span>
-          <motion.span animate={{ rotate: open ? 180 : 0 }} transition={bouncy} className="repo-chev">
+          <motion.span animate={{ rotate: open ? 180 : 0 }} transition={quick} className="repo-chev">
             <Glyph name="keyboard_arrow_down" size={22} />
           </motion.span>
         </button>
@@ -236,7 +380,7 @@ function Socials({ c, set, t }: Props) {
       <Switch label={t.cardBg} value={!!st.card} onChange={(card) => up({ card })} />
       <div className="chips-wrap">
         {(Object.keys(t.socialFills) as Config["socials"]["fill"][]).map((f) => (
-          <motion.button key={f} type="button" layout className={`filter-chip${st.fill === f ? " on" : ""}`} onClick={() => up({ fill: f })} whileTap={{ scale: 0.92 }} transition={bouncy}>
+          <motion.button key={f} type="button" layout className={`filter-chip${st.fill === f ? " on" : ""}`} onClick={() => up({ fill: f })} whileTap={{ scale: 0.98 }} transition={quick}>
             {st.fill === f && <Glyph name="check" size={18} />}
             {t.socialFills[f]}
           </motion.button>
@@ -312,8 +456,8 @@ function Style({ c, set, t, avatarSeed, onReset, onImage }: Props & { avatarSeed
               className={`theme-card${c.theme === id ? " on" : ""}`}
               data-skin={id}
               onClick={() => set((c) => ({ ...c, theme: id }))}
-              whileTap={{ scale: 0.96 }}
-              transition={bouncy}
+              whileTap={{ scale: 0.98 }}
+              transition={quick}
             >
               <span className="theme-preview" aria-hidden="true">
                 <span className="tp-blob" />
@@ -330,7 +474,7 @@ function Style({ c, set, t, avatarSeed, onReset, onImage }: Props & { avatarSeed
       <Section title={t.templates}>
         <div className="presets">
           {(Object.keys(PRESETS) as PresetId[]).map((id) => (
-            <motion.button key={id} type="button" className={`preset${preset === id ? " on" : ""}`} onClick={() => set((c) => applyPreset(c, id))} whileTap={{ scale: 0.94 }} transition={bouncy}>
+            <motion.button key={id} type="button" className={`preset${preset === id ? " on" : ""}`} onClick={() => set((c) => applyPreset(c, id))} whileTap={{ scale: 0.98 }} transition={quick}>
               <span className="preset-bars">
                 {PRESETS[id].filter((b) => b !== "wave").slice(0, 5).map((b) => (
                   <span key={b} className={`bar bar-${b}`} />
@@ -344,7 +488,7 @@ function Style({ c, set, t, avatarSeed, onReset, onImage }: Props & { avatarSeed
       <Section title={t.seed}>
         <div className="swatches">
           {SEEDS.map((s) => (
-            <motion.button key={s} type="button" className={`swatch${c.seed.toUpperCase() === s ? " on" : ""}`} style={{ background: s }} onClick={() => set((c) => ({ ...c, seed: s, seedFromAvatar: false }))} whileTap={{ scale: 0.85 }} whileHover={{ scale: 1.1 }} transition={bouncy} aria-label={s}>
+            <motion.button key={s} type="button" className={`swatch${c.seed.toUpperCase() === s ? " on" : ""}`} style={{ background: s }} onClick={() => set((c) => ({ ...c, seed: s, seedFromAvatar: false }))} whileTap={{ scale: 0.96 }} transition={quick} aria-label={s}>
               {c.seed.toUpperCase() === s && <Glyph name="check" size={20} />}
             </motion.button>
           ))}
@@ -368,7 +512,7 @@ function Style({ c, set, t, avatarSeed, onReset, onImage }: Props & { avatarSeed
       <Section title={t.scheme}>
         <div className="chips-wrap">
           {(Object.keys(t.schemes) as SchemeName[]).map((s) => (
-            <motion.button key={s} type="button" layout className={`filter-chip${c.scheme === s ? " on" : ""}`} onClick={() => set((c) => ({ ...c, scheme: s }))} whileTap={{ scale: 0.92 }} transition={bouncy}>
+            <motion.button key={s} type="button" layout className={`filter-chip${c.scheme === s ? " on" : ""}`} onClick={() => set((c) => ({ ...c, scheme: s }))} whileTap={{ scale: 0.98 }} transition={quick}>
               {c.scheme === s && <Glyph name="check" size={18} />}
               {t.schemes[s]}
             </motion.button>
@@ -389,7 +533,12 @@ function Style({ c, set, t, avatarSeed, onReset, onImage }: Props & { avatarSeed
 export function SheetBody({ id, ...p }: Props & { id: SheetId; avatarSeed: string | null; onReset: () => void; onImage: (f: File) => void }) {
   if (id === "hero") return <Hero {...p} />;
   if (id === "about") return <About {...p} />;
+  if (id === "now") return <Now {...p} />;
   if (id === "stack") return <Stack {...p} />;
+  if (id === "levels") return <Levels {...p} />;
+  if (id === "timeline") return <Timeline {...p} />;
+  if (id === "links") return <Links {...p} />;
+  if (id === "quote") return <Quote {...p} />;
   if (id === "projects") return <Projects {...p} />;
   if (id === "stats") return <Stats {...p} />;
   if (id === "buttons") return <Buttons {...p} />;

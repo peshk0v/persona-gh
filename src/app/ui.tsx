@@ -5,8 +5,10 @@ import type { Item, ShapeName } from "../render";
 import { hasIcon, loadAllIcons, store } from "./data";
 import type { Dict } from "./i18n";
 
-export const spring = { type: "spring", stiffness: 520, damping: 32, mass: 0.9 } as const;
-export const bouncy = { type: "spring", stiffness: 380, damping: 18 } as const;
+const ease: [number, number, number, number] = [0.22, 1, 0.36, 1];
+export const spring = { duration: 0.34, ease } as const;
+export const bouncy = { duration: 0.4, ease } as const;
+export const quick = { duration: 0.16, ease } as const;
 
 // Glyph
 export function Glyph({ name, size = 24, className }: { name: string; size?: number; className?: string }) {
@@ -64,15 +66,14 @@ export function Button({
 }: { children?: ReactNode; icon?: string; kind?: "filled" | "tonal" | "text" | "outlined"; onClick?: () => void; disabled?: boolean; title?: string; href?: string }) {
   const content = (
     <>
-      {icon && <Glyph name={icon} size={20} />}
+      {icon && <Glyph name={icon} size={18} />}
       {children && <span>{children}</span>}
     </>
   );
   const props = {
     className: `btn ${kind}${children ? "" : " icon-only"}`,
-    whileTap: disabled ? undefined : { scale: 0.92, borderRadius: 14 },
-    whileHover: disabled ? undefined : { scale: 1.03 },
-    transition: bouncy,
+    whileTap: disabled ? undefined : { scale: 0.98 },
+    transition: quick,
     title,
   };
   if (href) return <motion.a {...props} href={href} target="_blank" rel="noreferrer">{content}</motion.a>;
@@ -87,11 +88,10 @@ export function IconButton({ icon, onClick, title, active }: { icon: string; onC
       onClick={onClick}
       title={title}
       aria-label={title}
-      whileTap={{ scale: 0.85, borderRadius: 12 }}
-      whileHover={{ scale: 1.06 }}
-      transition={bouncy}
+      whileTap={{ scale: 0.96 }}
+      transition={quick}
     >
-      <Glyph name={icon} size={22} />
+      <Glyph name={icon} size={18} />
     </motion.button>
   );
 }
@@ -117,11 +117,21 @@ export function Switch({ label, value, onChange }: { label: string; value: boole
     <button type="button" className="switch-row" onClick={() => onChange(!value)} role="switch" aria-checked={value}>
       <span>{label}</span>
       <span className={`switch${value ? " on" : ""}`}>
-        <motion.span className="thumb" layout transition={bouncy}>
-          {value && <Glyph name="check" size={16} />}
-        </motion.span>
+        <motion.span className="thumb" layout transition={quick} />
       </span>
     </button>
+  );
+}
+
+export function Range({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+  return (
+    <label className="range-field">
+      <span className="field-label">{label}</span>
+      <span className="range-row">
+        <input type="range" min={0} max={100} step={5} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+        <span className="range-value">{value}%</span>
+      </span>
+    </label>
   );
 }
 
@@ -154,9 +164,8 @@ export function ShapePicker({ value, onChange, allowAuto, autoLabel }: { value?:
           title={s}
           className={`shape-opt${value === s ? " on" : ""}`}
           onClick={() => onChange(s)}
-          whileTap={{ scale: 0.85 }}
-          whileHover={{ rotate: 30 }}
-          transition={bouncy}
+          whileTap={{ scale: 0.96 }}
+          transition={quick}
         >
           <Morph shape={s} size={28} />
         </motion.button>
@@ -170,8 +179,8 @@ export function IconSelect({ value, onChange, t, prefer }: { value?: string; onC
   const [open, setOpen] = useState(false);
   return (
     <>
-      <motion.button type="button" className="icon-select" onClick={() => setOpen(true)} title={t.icon} whileTap={{ scale: 0.88 }} transition={bouncy}>
-        {value ? <Glyph name={value} size={22} /> : <span className="auto-mark">A</span>}
+      <motion.button type="button" className="icon-select" onClick={() => setOpen(true)} title={t.icon} whileTap={{ scale: 0.96 }} transition={quick}>
+        {value ? <Glyph name={value} size={18} /> : <span className="auto-mark">A</span>}
       </motion.button>
       <AnimatePresence>
         {open && <IconPicker t={t} prefer={value?.startsWith("brand:") ? "brands" : prefer ?? "symbols"} onClose={() => setOpen(false)} onPick={(v) => { onChange(v); setOpen(false); }} />}
@@ -222,8 +231,8 @@ function IconPicker({ onPick, onClose, t, prefer }: { onPick: (v: string) => voi
           {!ready && list.length < 20 && <div className="picker-empty"><Morph shape="cookie12" size={32} spin /> {t.loadingIcons}</div>}
           {ready && !list.length && <div className="picker-empty">{t.noIcons}</div>}
           {list.map(([name, title]) => (
-            <motion.button key={name} type="button" className="picker-cell" title={title} onClick={() => onPick(name)} whileTap={{ scale: 0.85 }} whileHover={{ scale: 1.12 }} transition={bouncy}>
-              {hasIcon(name) && <Glyph name={name} size={26} />}
+            <motion.button key={name} type="button" className="picker-cell" title={title} onClick={() => onPick(name)} whileTap={{ scale: 0.96 }} transition={quick}>
+              {hasIcon(name) && <Glyph name={name} size={18} />}
             </motion.button>
           ))}
         </div>

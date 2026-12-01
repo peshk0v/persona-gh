@@ -1,4 +1,4 @@
-import { about, AUTO_ICONS, buttons, card, credit, hero, projectList, projectView, SITE_URL, socials, stack, stats, streak, wave } from "./blocks";
+import { about, AUTO_ICONS, buttons, card, credit, hero, levels, links, now, projectList, projectView, quote, SITE_URL, socials, stack, stats, streak, timeline, wave } from "./blocks";
 import { esc } from "./kit";
 import { getTheme } from "./themes";
 import type { BlockId, Config, Data, Icons, Lang } from "./types";
@@ -9,7 +9,7 @@ export { getTheme, THEMES, THEME_IDS } from "./themes";
 export type { Theme } from "./themes";
 export { REPO_URL, SITE_URL } from "./blocks";
 
-export const BLOCKS: BlockId[] = ["hero", "socials", "about", "stack", "projects", "stats", "streak", "wave", "buttons"];
+export const BLOCKS: BlockId[] = ["hero", "socials", "about", "now", "stack", "levels", "timeline", "projects", "links", "quote", "stats", "streak", "wave", "buttons"];
 
 // Defaults
 export function defaults(login: string, lang: Lang): Config {
@@ -43,6 +43,42 @@ export function defaults(login: string, lang: Lang): Config {
         { icon: "code", label: ru ? "В основном фронтенд" : "Mostly frontend" },
         { icon: "palette", label: ru ? "Люблю Material Design" : "Into Material Design" },
       ],
+    },
+    now: {
+      title: ru ? "Сейчас" : "Now",
+      items: [
+        { icon: "rocket_launch", label: ru ? "Делаю" : "Building", text: ru ? "persona-gh и небольшие десктопные утилиты" : "persona-gh and a few small desktop tools" },
+        { icon: "school", label: ru ? "Учу" : "Learning", text: ru ? "Rust и моушн-дизайн" : "Rust and motion design" },
+        { icon: "auto_stories", label: ru ? "Читаю" : "Reading", text: ru ? "Refactoring UI" : "Refactoring UI" },
+        { icon: "schedule", label: ru ? "Часовой пояс" : "Timezone", text: ru ? "UTC+3, отвечаю вечером" : "UTC+3, replies in the evening" },
+      ],
+    },
+    levels: {
+      title: ru ? "Компетенции" : "Skills",
+      items: [
+        { icon: "code", label: "TypeScript", value: 90 },
+        { icon: "palette", label: ru ? "Дизайн-системы" : "Design systems", value: 80 },
+        { icon: "terminal", label: "Rust", value: 55 },
+      ],
+    },
+    timeline: {
+      title: ru ? "Путь" : "Timeline",
+      items: [
+        { meta: "2026", label: "persona-gh", text: ru ? "Открытый генератор профилей с одиннадцатью темами." : "Open-source profile generator with eleven themes." },
+        { meta: "2024", label: ru ? "Фронтенд в продуктовой команде" : "Frontend in a product team", text: ru ? "Дизайн-системы и интерфейсы для тысяч людей." : "Design systems and interfaces used by thousands." },
+        { meta: "2021", label: ru ? "Первый публичный проект" : "First public project", text: ru ? "Маленькая утилита, из которой выросла привычка выпускать." : "A small tool that grew into a habit of shipping." },
+      ],
+    },
+    links: {
+      title: ru ? "Материалы" : "Writing",
+      items: [
+        { meta: "2026", label: ru ? "Как устроены одиннадцать тем" : "How the eleven themes are built", url: "https://example.com" },
+        { meta: "2025", label: ru ? "Карточки, которые переживают тёмную тему" : "Designing cards that survive dark mode", url: "https://example.com" },
+      ],
+    },
+    quote: {
+      text: ru ? "Сначала работает, потом правильно, потом быстро." : "Make it work, make it right, make it fast.",
+      author: "Kent Beck",
     },
     stack: {
       title: ru ? "Стек" : "Tech stack",
@@ -122,11 +158,17 @@ export function usedIcons(c: Config, d: Data) {
   const names = new Set<string>(["favorite", "code", "monitoring", "star", "commit", "book_2", "group", "arrow_outward", "person", ...AUTO_ICONS]);
   for (const x of c.hero.chips) names.add(x.icon);
   for (const x of c.about.items) names.add(x.icon);
+  for (const x of c.now.items) names.add(x.icon);
+  for (const x of c.levels.items) names.add(x.icon);
   for (const g of c.stack.groups) for (const x of g.items) names.add(x.icon);
   for (const x of c.buttons.items) names.add(x.icon);
   for (const x of c.socials.items) names.add(x.icon);
   names.add("local_fire_department");
   names.add("trophy");
+  names.add("bolt");
+  names.add("trending_up");
+  names.add("history");
+  names.add("article");
   for (const o of Object.values(c.projects.overrides)) if (o.icon) names.add(o.icon);
   projectList(c, d).forEach((r, n) => names.add(projectView(c, r, n).icon));
   return [...names].filter(Boolean);
@@ -170,10 +212,15 @@ export function render(c: Config, d: Data, all: Icons, avatar: string | null, th
     const put = (name: string, svg: string) => (files[`assets/${name}-${theme}.svg`] = svg);
     put("hero", hero(ctx, avatar));
     put("about", about(ctx));
+    put("now", now(ctx));
     put("stack", stack(ctx));
+    put("levels", levels(ctx));
+    put("timeline", timeline(ctx));
+    put("quote", quote(ctx));
     put("stats", stats(ctx));
     put("wave", wave(ctx));
     put("streak", streak(ctx));
+    for (const [name, svg] of Object.entries(links(ctx))) put(name, svg);
     for (const [name, svg] of Object.entries(socials(ctx))) put(name, svg);
     for (const [name, svg] of Object.entries(buttons(ctx))) put(name, svg);
     put("credit", credit(ctx));
@@ -210,10 +257,18 @@ export function readme(c: Config, d: Data, files: Record<string, string>) {
     if (c.hidden.includes(id)) continue;
     if (id === "hero") parts.push(pic("hero", `${c.hero.greeting} ${c.hero.name || c.login}`));
     if (id === "about") parts.push(pic("about", c.about.title));
+    if (id === "now") parts.push(pic("now", c.now.title));
     if (id === "stack") parts.push(pic("stack", c.stack.title));
+    if (id === "levels") parts.push(pic("levels", c.levels.title));
+    if (id === "timeline") parts.push(pic("timeline", c.timeline.title));
+    if (id === "quote") parts.push(pic("quote", c.quote.text));
     if (id === "stats") parts.push(pic("stats", c.stats.title));
     if (id === "wave") parts.push(pic("wave", ""));
     if (id === "streak") parts.push(pic("streak", c.streak.title));
+    if (id === "links" && c.links.items.length) {
+      // Every row is its own image, so each one can point at its own article.
+      parts.push(c.links.items.map((l, n) => `<a href="${esc(l.url)}">${pic(`links-${n + 1}`, l.label, "100%")}</a>`).join("\n"));
+    }
     if (id === "socials" && c.socials.items.length) {
       const links = c.socials.items.map((s) => ({ url: s.url, alt: s.icon.replace("brand:", "") }));
       parts.push(linkRow(files, "social", links, c.socials.variant === "chip" ? "auto" : "56", "&nbsp;"));
