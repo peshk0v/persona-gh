@@ -11,20 +11,23 @@ export { REPO_URL, SITE_URL } from "./blocks";
 
 export const BLOCKS: BlockId[] = ["hero", "socials", "about", "now", "stack", "levels", "timeline", "projects", "links", "quote", "stats", "streak", "wave", "buttons"];
 
+// Default layout: the "showcase" template, with the remaining blocks parked in the tray.
+const SHOWCASE: BlockId[] = ["hero", "socials", "now", "projects", "stack", "links", "wave", "buttons"];
+
 // Defaults
 export function defaults(login: string, lang: Lang): Config {
   const ru = lang === "ru";
   return {
     version: 1,
     login,
-    seed: "#FF5CA8",
-    seedFromAvatar: true,
-    theme: "material-3",
+    seed: "#5C7CFF",
+    seedFromAvatar: false,
+    theme: "minimalism",
     scheme: "tonalSpot",
     motion: true,
     iconFill: true,
-    order: [...BLOCKS],
-    hidden: [],
+    order: [...SHOWCASE, ...BLOCKS.filter((b) => !SHOWCASE.includes(b))],
+    hidden: [...BLOCKS.filter((b) => !SHOWCASE.includes(b))],
     hero: {
       greeting: ru ? "Привет, я" : "Hi, I'm",
       name: "",
